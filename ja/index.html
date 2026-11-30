@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<link rel="alternate" hreflang="en" href="../index.html">
+<link rel="alternate" hreflang="th" href="../th/index.html">
+<link rel="alternate" hreflang="zh-Hans" href="../zh/index.html">
+<link rel="alternate" hreflang="ja" href="../ja/index.html">
+<link rel="alternate" hreflang="x-default" href="../index.html">
+<link rel="canonical" href="../ja/index.html">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiengket Heritage Staging (JA)</title>
+<meta name="description" content="バンコク旧市街にある歴史ある建物の宿。Booking.com でご予約いただけます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cinzel:wght@500;600&family=Noto+Serif+Thai:wght@500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f4eee3; --paper:#faf6ee; --ink:#2b2620; --muted:#6f6558;
+  --green:#1f3a31; --green-2:#284a3f; --brown:#7a3f2a; --brass:#b08d57; --line:#ddd2bf;
+  --serif:'Cormorant Garamond','Noto Serif Thai',serif; --caps:'Cinzel','Noto Serif Thai',serif;
+  --sans:'IBM Plex Sans Thai',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.7;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1440px,100% - clamp(32px,6vw,112px));margin-inline:auto}
+.eyebrow{font-family:var(--sans);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);font-weight:500}
+.h2{font-family:var(--caps);font-weight:500;font-size:clamp(28px,4vw,46px);line-height:1.15;letter-spacing:.02em}
+.th{font-family:'Noto Serif Thai',serif;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;font-weight:500;font-size:14px;letter-spacing:.06em;border:1px solid currentColor;transition:.35s;cursor:pointer;background:none;font-family:var(--sans)}
+.btn-solid{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-solid:hover{background:var(--brown);border-color:var(--brown)}
+.btn-ghost:hover{background:var(--ink);color:#fff}
+.btn .arr{transition:transform .3s}.btn:hover .arr{transform:translateX(5px)}
+
+/* NAV */
+nav{position:fixed;inset:0 0 auto;z-index:50;transition:.4s;color:#fff}
+nav.solid{background:rgba(250,246,238,.96);color:var(--ink);box-shadow:0 1px 0 var(--line);backdrop-filter:blur(8px)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:78px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{height:52px;width:auto;border-radius:50%;background:#fff;padding:3px}
+.logo b{font-family:var(--caps);font-size:20px;font-weight:600;letter-spacing:.08em;display:block;line-height:1}
+.logo small{font-family:var(--serif);font-size:15px;font-style:italic}
+.links{display:flex;gap:28px;font-size:14px}
+.links a{position:relative}.links a:after{content:"";position:absolute;left:0;bottom:-4px;height:1px;width:0;background:currentColor;transition:.3s}.links a:hover:after{width:100%}
+nav .btn{padding:10px 18px}
+nav:not(.solid) .btn-solid{background:transparent;border-color:#fff}
+.lang{font-size:12px;letter-spacing:.1em;border:1px solid currentColor;padding:6px 10px;cursor:pointer;margin-right:12px;background:none;color:inherit}
+.menu{display:none;background:none;border:1px solid currentColor;color:inherit;width:40px;height:36px;margin-right:10px;cursor:pointer;font-size:18px;line-height:1}
+@media(max-width:900px){.links{display:none}.menu{display:block}
+ nav.open{background:rgba(250,246,238,.98);color:var(--ink)}
+ nav.open .links{display:flex;flex-direction:column;gap:0;position:absolute;top:78px;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 12px 24px rgba(0,0,0,.08);padding:6px 0}
+ nav.open .links a{padding:14px clamp(16px,6vw,56px);font-size:16px;border-bottom:1px solid var(--line)}
+ nav.open .links a:after{display:none}
+ nav.open .btn-solid{background:var(--green)!important;border-color:var(--green)!important;color:#fff}}
+@media(max-width:560px){section{padding:52px 0}.why article{padding:24px 20px}}
+
+/* HERO */
+.hero{position:relative;height:100svh;min-height:640px;overflow:hidden;color:#fff}
+.hero .slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s;animation:kb 18s linear infinite alternate}
+.hero .slide.on{opacity:1}
+@keyframes kb{from{transform:scale(1.03)}to{transform:scale(1.14)}}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,21,18,.86) 0%,rgba(14,21,18,.66) 45%,rgba(14,21,18,.32) 80%,rgba(14,21,18,.2)),linear-gradient(180deg,rgba(0,0,0,.35),transparent 22%),linear-gradient(0deg,rgba(0,0,0,.5),transparent 45%)}
+.hero-copy{text-shadow:0 1px 2px rgba(0,0,0,.35),0 4px 24px rgba(0,0,0,.4)}
+.hero .eyebrow{color:#ecd9b0;font-weight:600}
+.hero p.sub{max-width:36ch;text-wrap:balance}
+.hero p.sub span{white-space:nowrap}
+:lang(th) .eyebrow{letter-spacing:.08em}:lang(th) .timeline small,:lang(th) .story .tag{letter-spacing:.03em}:lang(zh-Hans) .eyebrow,:lang(ja) .eyebrow{letter-spacing:.14em}
+:lang(th) .hero p.sub,:lang(zh-Hans) .hero p.sub,:lang(ja) .hero p.sub{font-style:normal}
+.hero-copy{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding-bottom:120px}
+.hero h1{font-family:var(--caps);font-weight:500;font-size:clamp(40px,6.5vw,84px);line-height:1.02;letter-spacing:.03em}
+.hero .thline{font-family:'Noto Serif Thai',serif;font-size:clamp(22px,2.8vw,34px);margin:18px 0 22px;line-height:1.4}
+.hero .rule{width:70px;height:1px;background:var(--brass);margin-bottom:18px}
+.hero p.sub{font-family:var(--serif);font-size:22px;font-style:italic;opacity:.92}
+.hero .badge{display:inline-flex;align-items:center;gap:14px;margin-top:28px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);padding:10px 16px;backdrop-filter:blur(6px);width:max-content;max-width:100%}
+.hero .badge .sc{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1}
+.hero .badge small{font-size:12px;line-height:1.4;opacity:.9}
+.hero-copy > *{opacity:0;transform:translateY(30px);animation:up 1s forwards}
+.hero-copy > *:nth-child(2){animation-delay:.15s}.hero-copy > *:nth-child(3){animation-delay:.3s}.hero-copy > *:nth-child(4){animation-delay:.45s}.hero-copy > *:nth-child(5){animation-delay:.6s}.hero-copy > *:nth-child(6){animation-delay:.75s}
+@keyframes up{to{opacity:1;transform:none}}
+.scrollcue{position:absolute;left:50%;bottom:22px;z-index:3;width:1px;height:50px;background:rgba(255,255,255,.3);overflow:hidden}
+.scrollcue:after{content:"";position:absolute;left:0;top:-50%;width:1px;height:50%;background:#fff;animation:cue 2s infinite}
+@keyframes cue{to{top:100%}}
+
+/* BOOKING WIDGET */
+.booker{position:relative;z-index:5;margin-top:-64px}
+.booker form{background:var(--paper);box-shadow:0 20px 60px rgba(30,25,15,.18);display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr auto;gap:0;align-items:stretch}
+.booker label{display:flex;flex-direction:column;padding:16px 20px;border-right:1px solid var(--line);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.booker input,.booker select{border:0;background:none;font:500 15px var(--sans);color:var(--ink);margin-top:4px;outline:none;width:100%}
+.booker button{border:0;background:var(--green);color:#fff;font:500 14px var(--sans);letter-spacing:.08em;padding:0 30px;cursor:pointer;transition:.3s}
+.booker button:hover{background:var(--brown)}
+.booker .note{font-size:12.5px;color:var(--muted);margin-top:10px;text-align:center}
+@media(max-width:860px){.booker form{grid-template-columns:1fr 1fr}.booker label{border-bottom:1px solid var(--line)}.booker button{grid-column:1/-1;padding:18px}}
+
+/* STRIP */
+.strip{border-bottom:1px solid var(--line);padding:38px 0 30px}
+.strip .wrap{display:grid;grid-template-columns:repeat(5,1fr)}
+.strip div{display:flex;gap:12px;align-items:center;padding:0 16px;border-right:1px solid var(--line);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.strip div:last-child{border:0}
+.strip b{display:block;font-family:var(--serif);font-size:20px;color:var(--ink);letter-spacing:.02em;text-transform:none;font-weight:600}
+.strip svg{flex:none;width:30px;height:30px;stroke:var(--green);fill:none;stroke-width:1.3}
+@media(max-width:860px){.strip .wrap{grid-template-columns:1fr 1fr;gap:18px}.strip div{border:0}}
+
+section{padding:clamp(56px,8vw,110px) 0}
+
+/* REASONS / HIGHLIGHTS */
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px}
+.why article{background:var(--paper);padding:34px 28px;transition:.4s}
+.why article:hover{background:var(--green);color:#fff}
+.why article:hover .num{color:var(--brass)}
+.why .num{font-family:var(--serif);font-size:44px;color:var(--brown);line-height:1;transition:.4s}
+.why h3{font-family:var(--caps);font-size:17px;font-weight:500;margin:14px 0 8px;letter-spacing:.04em}
+.why p{font-size:14.5px}
+@media(max-width:860px){.why{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.why{grid-template-columns:1fr}}
+
+/* STORY */
+.story{background:var(--cream)}
+.story .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(40px,5vw,80px);align-items:center}
+.story .grid>div:last-child{position:relative;padding-bottom:110px;padding-left:40px}
+.story .timeline{justify-content:start;max-width:560px}
+.story .archival figcaption{text-align:right;padding-right:6px}
+.snap{position:absolute;left:0;bottom:0;width:42%;margin:0;z-index:2}
+.story h2{font-family:var(--caps);color:var(--brown);font-weight:500;font-size:clamp(28px,3.6vw,44px);line-height:1.15;margin:14px 0 16px}
+.story .lead{font-size:22px;margin-bottom:16px}
+.story p{margin-bottom:16px}
+.archival{position:relative;background:#e6dccb;padding:26px;transform:rotate(1.2deg);box-shadow:0 18px 40px rgba(60,40,20,.15)}
+.archival .ph{border:1px solid #b9a98c;aspect-ratio:4/3;display:grid;place-items:center;text-align:center;font-family:var(--caps);letter-spacing:.2em;font-size:13px;color:#6d5f47;background:repeating-linear-gradient(45deg,#ece3d3 0 12px,#e7dcc9 12px 24px)}
+.archival img.ph{width:100%;object-fit:cover;background:none;display:block}
+.archival figcaption{font-family:var(--serif);font-style:italic;font-size:17px;color:#6d5f47;text-align:center;margin-top:14px}
+.snap{background:#fff;padding:10px 10px 12px;transform:rotate(-2deg);box-shadow:0 12px 30px rgba(60,40,20,.14)}
+.snap img{width:100%;aspect-ratio:5/4;object-fit:cover;display:block;filter:sepia(.25) saturate(.85)}
+.snap figcaption{font-family:var(--serif);font-style:italic;font-size:15px;color:#6d5f47;margin-top:8px;text-align:center;line-height:1.35}
+.archival .tape{position:absolute;top:-12px;left:50%;width:90px;height:26px;background:rgba(200,185,150,.7);transform:translateX(-50%) rotate(-3deg)}
+.timeline{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:12px;margin-top:34px;text-align:center}
+.timeline b{font-family:var(--serif);font-size:30px;color:var(--brown);display:block;line-height:1}
+.timeline small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-top:6px}
+.timeline i{display:block;width:44px;height:1px;background:var(--brass);position:relative}
+.timeline i:after{content:"";position:absolute;right:0;top:-3px;border:3.5px solid transparent;border-left-color:var(--brass)}
+.story .tag{font-family:var(--caps);font-size:18px;letter-spacing:.14em;color:var(--green);margin-top:28px}
+@media(max-width:900px){.story .grid{grid-template-columns:1fr;gap:40px}.story .grid>div:last-child{padding:0}.snap{position:static;width:min(260px,70%);margin:24px 0 0 8px}}
+
+/* ATMOS — horizontal parallax band */
+.band{display:grid;grid-template-columns:1.1fr .7fr .7fr 1.1fr;height:440px;background:var(--cream)}
+.band .txt{padding:60px 44px;display:flex;flex-direction:column;justify-content:center}
+.band h3{font-family:'Noto Serif Thai',serif;font-size:22px;margin-bottom:12px}
+.band .img{overflow:hidden;position:relative;min-width:0}.band .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s}
+.band .img:hover img{transform:scale(1.07)}
+@media(max-width:900px){.band{grid-template-columns:repeat(3,1fr);height:auto}.band .txt{grid-column:1/-1;padding:44px 20px}.band .img{height:240px}}@media(max-width:520px){.band .img{height:150px}}
+
+/* ROOMS */
+.rooms{background:var(--green);color:#fff}
+.rooms .top{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+.rooms .top p{max-width:460px;opacity:.85}
+.filters{display:flex;gap:8px;margin:38px 0 26px;flex-wrap:wrap}
+.filters button{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;padding:9px 16px;font:400 13px var(--sans);letter-spacing:.05em;cursor:pointer;transition:.3s}
+.filters button.on,.filters button:hover{background:var(--paper);color:var(--green);border-color:var(--paper)}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.8vw,28px)}
+.specs .pr{font-weight:600;color:var(--green)}
+.room{background:var(--paper);color:var(--ink);transition:transform .45s,box-shadow .45s,opacity .4s}
+.room:hover{transform:translateY(-8px);box-shadow:0 26px 50px rgba(0,0,0,.3)}
+.room.hide{display:none}
+.room .main{position:relative;aspect-ratio:4/3;overflow:hidden;cursor:zoom-in}
+.room .main img{width:100%;height:100%;object-fit:cover;transition:transform 1s}
+.room:hover .main img{transform:scale(1.06)}
+.room .pill{position:absolute;top:14px;left:14px;background:var(--brass);color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:5px 10px}
+.room .count{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:4px 10px}
+.room .body{padding:20px 20px 18px}
+.room h3{font-family:var(--serif);font-size:25px;font-weight:600;line-height:1.1}
+.room .bed{font-size:13px;color:var(--muted);letter-spacing:.06em}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.thumbs img{aspect-ratio:4/3;object-fit:cover;cursor:pointer;opacity:.85;transition:.3s}
+.thumbs img:hover{opacity:1}
+.room .feat{font-size:14px;min-height:46px}
+.room .acts{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:13.5px;font-weight:500}
+.room .acts a.book{color:var(--green);display:flex;gap:6px;align-items:center}
+.room .acts a.book:hover{color:var(--brown)}
+.room .acts button{background:none;border:0;font:inherit;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:980px){.rgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.rgrid{grid-template-columns:1fr}}
+
+/* REVIEWS */
+.reviews .grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:start}
+.score{display:flex;align-items:end;gap:18px;margin:26px 0 8px}
+.score .big{font-family:var(--serif);font-size:120px;font-weight:600;line-height:.8;color:var(--green)}
+.score .lbl{font-family:var(--caps);font-size:22px;color:var(--brown)}
+.score small{display:block;font-size:13px;color:var(--muted)}
+.bars{margin-top:30px}
+.bar{display:grid;grid-template-columns:130px 1fr 40px;gap:14px;align-items:center;font-size:14px;margin-bottom:14px}
+.bar .t{height:6px;background:var(--line);position:relative;overflow:hidden}
+.bar .t i{position:absolute;inset:0 auto 0 0;width:0;background:var(--green);transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.bar b{font-family:var(--serif);font-size:19px;text-align:right}
+.src{font-size:12px;color:var(--muted);margin-top:14px}
+.verify{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.vbadge{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fff;padding:10px 16px 10px 10px;text-decoration:none;color:var(--ink);transition:border-color .2s}
+.vbadge:hover{border-color:var(--green)}
+.vb-score{background:var(--green);color:#fff;font:600 18px var(--sans);padding:8px 10px;min-width:44px;text-align:center}
+.vb-score em{font-style:normal;font-size:11px;opacity:.8}
+.vbadge b{display:block;font-size:14px}.vbadge small{font-size:12px;color:var(--muted)}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.notes figure{background:#fff;padding:12px 12px 16px;box-shadow:0 12px 30px rgba(60,40,20,.12);transition:transform .5s}
+.notes figure:nth-child(1){transform:rotate(-2deg)}.notes figure:nth-child(2){transform:rotate(2deg) translateY(30px)}
+.notes figure:hover{transform:rotate(0) scale(1.03)}
+.notes img{aspect-ratio:3/4;object-fit:cover}
+.notes figcaption{font-family:var(--serif);font-style:italic;font-size:16px;margin-top:10px;text-align:center}
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:80px}
+.quotes blockquote{border-top:2px solid var(--brass);padding-top:18px;font-family:var(--serif);font-size:24px;line-height:1.3}
+.quotes cite{display:block;font:400 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:12px;font-style:normal}
+@media(max-width:900px){.reviews .grid{grid-template-columns:1fr}.quotes{grid-template-columns:1fr}.score .big{font-size:96px}}
+
+/* FACILITIES */
+.fac{background:var(--cream)}
+.fgrid{display:grid;grid-template-columns:repeat(8,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:40px}
+.fgrid div{text-align:center;padding:28px 8px;border-right:1px solid var(--line);font-size:13px;transition:.3s}
+.fgrid div:last-child{border:0}
+.fgrid div:hover{background:var(--paper)}
+.fgrid div:hover svg{transform:translateY(-4px)}
+.fgrid svg{width:36px;height:36px;stroke:var(--ink);fill:none;stroke-width:1.2;margin:0 auto 12px;transition:.3s}
+.fgrid small{display:block;color:var(--muted);font-size:11.5px}
+@media(max-width:900px){.fgrid{grid-template-columns:repeat(4,1fr)}.fgrid div{border-bottom:1px solid var(--line)}}
+@media(max-width:520px){.fgrid{grid-template-columns:repeat(2,1fr)}}
+.corner{display:grid;grid-template-columns:1fr 1.1fr 1fr;margin-top:70px;background:var(--paper);min-height:360px}
+.corner .img{overflow:hidden;position:relative;min-width:0}.corner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.corner .txt{padding:50px 44px;display:flex;flex-direction:column;justify-content:center}
+.corner h3{font-family:var(--caps);font-size:24px;font-weight:500;letter-spacing:.05em;margin:10px 0 14px}
+@media(max-width:900px){.corner{grid-template-columns:1fr}.corner .img{height:280px}.corner .txt{padding:36px 20px}}
+
+/* LOCATION */
+.loc .grid{display:grid;grid-template-columns:1fr 1.25fr;gap:60px;align-items:center}
+.dist{list-style:none;margin:26px 0 30px}
+.dist li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.dist.sights{margin:20px 0 22px}.sights li{padding:7px 0!important;font-size:14.5px}.sights li small{font-size:12.5px!important}.sights li a.nm{color:var(--ink);font-weight:500;text-decoration:none}.sights li a.nm:hover{color:var(--green);text-decoration:underline}.sights li span:last-child{font-size:15px!important}
+.dist li span:last-child{font-family:var(--serif);font-size:19px;color:var(--brown);white-space:nowrap}
+.sights li{align-items:center;padding:12px 0}
+.sights li>div{display:grid;gap:2px;min-width:0}.sights li b{font-weight:500}.sights li small{font-size:13px;color:var(--muted);line-height:1.45}
+.sights li span:last-child{display:grid;text-align:right;font-size:17px;line-height:1.2}.sights li em{font:400 12px var(--sans);color:var(--muted);font-style:normal}
+.loc .grid{align-items:start}.loc .map{position:sticky;top:100px}
+.eat{background:var(--cream)}
+.eat-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,3vw,44px);margin-top:36px;align-items:start}
+.eat-layout .map{position:sticky;top:100px}
+.eat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(12px,1.4vw,18px)}
+.eat-type{display:flex;align-items:center;gap:8px}
+.eat-card{background:var(--paper);padding:22px 20px;display:flex;flex-direction:column;gap:8px;min-width:0;border-top:3px solid var(--brass)}
+.eat-ph{position:relative;margin:-22px -20px 8px;aspect-ratio:4/3;overflow:hidden;background:#efe6d6}
+.eat-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ill{position:absolute;right:8px;bottom:8px;background:rgba(43,38,32,.72);color:#fbf6ec;font-size:10.5px;letter-spacing:.06em;padding:3px 8px;border-radius:2px}
+.eat-card h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.15}
+.eat-card p{font-size:14px;flex:1}
+.eat-type{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brown);font-weight:500}
+.eat-walk{font-size:13px;color:var(--green);font-weight:500;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.eat-layout{grid-template-columns:1fr}.eat-layout .map{position:static;max-width:560px}}@media(max-width:560px){.eat-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.loc .map{position:static}}
+.map{position:relative;background:#efe8da;border:1px solid var(--line);overflow:hidden}
+.map svg{width:100%;height:100%}
+.map .pin{animation:pulse 2.2s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%{r:10;opacity:.6}100%{r:46;opacity:0}}
+.map text{font-family:var(--sans);font-size:13px;fill:#4d463c}
+.map svg{display:block;height:auto}
+.map .ring{fill:none;stroke:#cdbf9f;stroke-dasharray:3 5}
+.map .rl{font-size:11px;fill:#8a7d63}
+.map .p circle{fill:var(--brown);stroke:#fff;stroke-width:2;transition:r .2s,fill .2s}
+.map .p text{fill:#fff;font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.map.food .p circle{fill:var(--green)}
+.map .p.hl circle{fill:var(--brass);r:15}
+.map .hotel circle{fill:var(--green)}.map .hotel text{font-family:var(--caps);font-size:15px;fill:var(--green);font-weight:600}
+.map .off{font-size:12px;fill:var(--brown)}
+.map-cap{font-size:12px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line);background:var(--paper)}
+.num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brown);color:#fff;font:600 11px var(--sans);flex:none}
+.eat .num{background:var(--green)}
+.sights li{gap:12px;justify-content:flex-start}.sights li>div{flex:1}
+.gmap{font-size:12px;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.sights li.hl,.eat-card.hl{background:rgba(176,141,87,.12)}
+.map .mark{font-family:var(--caps);font-size:17px;fill:var(--green);font-weight:600}
+.map path.route{stroke-dasharray:6 7;animation:dash 20s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-400}}
+@media(max-width:900px){.loc .grid{grid-template-columns:1fr}}
+
+/* MARQUEE */
+.marq{background:var(--green);color:var(--cream);overflow:hidden;white-space:nowrap;padding:18px 0}
+.marq div{display:inline-block;animation:mq 35s linear infinite;font-family:var(--caps);font-size:20px;letter-spacing:.2em}
+.marq span{margin:0 28px;color:var(--brass)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* FINAL CTA */
+.final{position:relative;color:#fff;text-align:center;padding:150px 0;overflow:hidden}
+.final .bg{position:absolute;inset:-15% 0;background:url(../img/exterior.jpg) center/cover;will-change:transform}
+.final:before{content:"";position:absolute;inset:0;background:rgba(20,32,27,.7);z-index:1}
+.final .wrap{position:relative;z-index:2}
+.final h2{font-family:var(--caps);font-size:clamp(34px,5vw,64px);font-weight:500;line-height:1.1;margin:14px 0 18px}
+.final .perks{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;margin:26px 0 38px;font-size:14px}
+.final .perks span:before{content:"✓ ";color:var(--brass)}
+.final .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.final .btn-line{background:#06c755;border-color:#06c755;color:#fff}
+.final .btn-line:hover{background:#05a948}
+.final .btn-ghost{color:#fff}.final .btn-ghost:hover{background:#fff;color:var(--ink)}
+
+footer{background:#16241f;color:#cfc6b6;padding:60px 0 100px;font-size:14px}
+footer .wrap{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px}
+footer h4{font-family:var(--caps);color:#fff;font-weight:500;letter-spacing:.1em;margin-bottom:12px}
+footer a:hover{color:#fff}
+footer .logo b{color:#fff}
+@media(max-width:760px){footer .wrap{grid-template-columns:1fr}}
+
+/* STICKY MOBILE BAR */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--paper);box-shadow:0 -6px 24px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;transform:translateY(110%);transition:transform .45s}
+.sticky.show{transform:none}
+.sticky .p{font-size:12px;color:var(--muted);line-height:1.3}.sticky .p b{font-family:var(--serif);font-size:20px;color:var(--ink)}
+.sticky .btn{padding:12px 18px}
+
+/* TBC + SPECS + POLICIES + GETTING HERE */
+.tbc{background:#fff3c4;color:#6b5200;font-size:.82em;padding:1px 6px;border-radius:3px;font-weight:500;white-space:nowrap}
+.specs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px;font-size:12.5px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+.specs div{display:grid;gap:2px;min-width:0}.specs small{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pol .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px}
+.pol{background:var(--green);color:var(--cream)}
+.pol .eyebrow{color:var(--brass)}.pol .h2 .th{color:#e9d6ad!important}
+.pol .pgrid{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.14)!important}
+.pol .pgrid div{background:var(--green);padding:28px 26px;min-width:0;transition:background .3s}
+.pol .pgrid div:hover{background:#244538}
+.pol h3{display:flex;align-items:center;gap:12px;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#e9d6ad;margin-bottom:12px}
+.pol h3::before{content:"";width:30px;height:30px;flex:none;background:#e9d6ad;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.pol p{font-family:var(--serif);font-size:21px;line-height:1.35;color:#fbf6ec}
+:lang(th) .pol p,:lang(zh-Hans) .pol p,:lang(ja) .pol p{font-family:var(--sans);font-size:17px}
+.pol .tbc{font-family:var(--sans);font-size:13px}
+.pol .pgrid div:nth-child(1) h3::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M12%207v5l3%202%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M12%207v5l3%202%22/%3E%3C/svg%3E")}
+.pol .pgrid div:nth-child(2) h3::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%2216%22%20height%3D%2215%22%20rx%3D%221%22/%3E%3Cpath%20d%3D%22M4%209h16M9.5%2013l5%204M14.5%2013l-5%204%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%2216%22%20height%3D%2215%22%20rx%3D%221%22/%3E%3Cpath%20d%3D%22M4%209h16M9.5%2013l5%204M14.5%2013l-5%204%22/%3E%3C/svg%3E")}
+.pol .pgrid div:nth-child(3) h3::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%226%22%20width%3D%2218%22%20height%3D%2212%22%20rx%3D%221.5%22/%3E%3Cpath%20d%3D%22M3%2010h18M7%2015h4%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%226%22%20width%3D%2218%22%20height%3D%2212%22%20rx%3D%221.5%22/%3E%3Cpath%20d%3D%22M3%2010h18M7%2015h4%22/%3E%3C/svg%3E")}
+.pol .pgrid div:nth-child(4) h3::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%221.5%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2211%22%20r%3D%222.2%22/%3E%3Cpath%20d%3D%22M5.5%2016c.8-1.8%202-2.6%203.5-2.6s2.7.8%203.5%202.6M14%2010h4M14%2013h4%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%221.5%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2211%22%20r%3D%222.2%22/%3E%3Cpath%20d%3D%22M5.5%2016c.8-1.8%202-2.6%203.5-2.6s2.7.8%203.5%202.6M14%2010h4M14%2013h4%22/%3E%3C/svg%3E")}
+.pol .pgrid div:nth-child(5) h3::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%227%22%20r%3D%222.5%22/%3E%3Ccircle%20cx%3D%2216.5%22%20cy%3D%229%22%20r%3D%222%22/%3E%3Cpath%20d%3D%22M4%2020v-4c0-2%201.8-3.5%204-3.5s4%201.5%204%203.5v4M13%2020v-3c0-1.6%201.6-2.8%203.5-2.8S20%2015.4%2020%2017v3%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%227%22%20r%3D%222.5%22/%3E%3Ccircle%20cx%3D%2216.5%22%20cy%3D%229%22%20r%3D%222%22/%3E%3Cpath%20d%3D%22M4%2020v-4c0-2%201.8-3.5%204-3.5s4%201.5%204%203.5v4M13%2020v-3c0-1.6%201.6-2.8%203.5-2.8S20%2015.4%2020%2017v3%22/%3E%3C/svg%3E")}
+.pol .pgrid div:nth-child(6) h3::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2010h12v4a5%205%200%2001-5%205h-2a5%205%200%2001-5-5zM17%2011h1.5a2.5%202.5%200%20010%205H17M8%204c0%201.5%201.5%201.5%201.5%203M12%204c0%201.5%201.5%201.5%201.5%203%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2010h12v4a5%205%200%2001-5%205h-2a5%205%200%2001-5-5zM17%2011h1.5a2.5%202.5%200%20010%205H17M8%204c0%201.5%201.5%201.5%201.5%203M12%204c0%201.5%201.5%201.5%201.5%203%22/%3E%3C/svg%3E")}
+.pol .pgrid div:nth-child(7) h3::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2020h4v-4h4v-4h4V8h4V4h2%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2020h4v-4h4v-4h4V8h4V4h2%22/%3E%3C/svg%3E")}
+.pol .pgrid div:nth-child(8) h3::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2015h13v3H3zM18%2015v3M20.5%2015v3M17%2011c0-2%202-2%202-4M4%204l16%2016%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2015h13v3H3zM18%2015v3M20.5%2015v3M17%2011c0-2%202-2%202-4M4%204l16%2016%22/%3E%3C/svg%3E")}
+.pol .pgrid div:nth-child(9) h3::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%227%22%20cy%3D%229%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%226%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%226.5%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2210%22%20r%3D%221.8%22/%3E%3Cpath%20d%3D%22M8.5%2017c0-3%202-5.5%204.5-5.5s4%202.3%204%204.8c0%202-1.5%203.2-3.5%202.5-1.3-.4-2.2-.4-3.4%200-1.2.4-1.6-.6-1.6-1.8z%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%227%22%20cy%3D%229%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%226%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%226.5%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2210%22%20r%3D%221.8%22/%3E%3Cpath%20d%3D%22M8.5%2017c0-3%202-5.5%204.5-5.5s4%202.3%204%204.8c0%202-1.5%203.2-3.5%202.5-1.3-.4-2.2-.4-3.4%200-1.2.4-1.6-.6-1.6-1.8z%22/%3E%3C/svg%3E")}
+@media(max-width:860px){.pol .pgrid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.pol .pgrid{grid-template-columns:1fr}}
+.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:26px}
+.routes article{border-top:2px solid var(--brass);padding-top:16px;min-width:0}
+.lead-note{color:var(--muted);font-size:14px;margin-top:10px;max-width:70ch}
+.dist-note{font-size:13px;color:var(--brown);margin:-2px 0 10px;font-variant-numeric:tabular-nums}
+.modes{list-style:none;display:grid;gap:12px;margin:0;padding:0}
+.modes li{display:grid;gap:3px;font-size:14px;line-height:1.55;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.modes li:last-child{border-bottom:0}
+.modes .mode{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;display:flex;gap:8px;align-items:center}
+.ti{width:22px;height:22px;fill:none;stroke:var(--green);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.modes .best{font-style:normal;letter-spacing:.06em;background:var(--green);color:#fff;padding:1px 7px;font-size:10px}
+.src-note{font-size:12px;color:var(--muted);margin-top:14px}
+.routes h3{font-family:var(--serif);font-size:22px;font-weight:600;margin-bottom:6px}
+.routes p{font-size:14.5px}
+@media(max-width:860px){.routes{grid-template-columns:1fr}}
+.taxi{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--cream);padding:20px 22px;margin-top:30px}
+.taxi .th{font-size:19px}
+.taxi button{background:var(--green);color:#fff;border:0;padding:10px 18px;font:500 13px var(--sans);cursor:pointer}
+/* LIGHTBOX */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(15,20,18,.94);display:none;align-items:center;justify-content:center;flex-direction:column}
+.lb.open{display:flex}
+.lb img{max-width:92vw;max-height:74vh;object-fit:contain;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:scale(.97)}}
+.lb .cap{color:#fff;margin-top:16px;text-align:center;font-family:var(--serif);font-size:24px}
+.lb .cap small{display:block;font:300 13px var(--sans);opacity:.75}
+.lb .x,.lb .nav{position:absolute;background:none;border:0;color:#fff;font-size:34px;cursor:pointer;padding:14px}
+.lb .x{top:10px;right:14px}.lb .prev{left:6px;top:45%}.lb .next{right:6px;top:45%}
+.lb .go{margin-top:18px}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.12s}.rv.d2{transition-delay:.24s}.rv.d3{transition-delay:.36s}
+.clip{clip-path:inset(0 0 0 0)}
+.clip.in{clip-path:inset(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.clip{opacity:1;transform:none;clip-path:none}}
+.langs{display:flex;gap:2px;margin-right:12px}.langs a{font-size:12px;padding:5px 7px;border:1px solid transparent;line-height:1}.langs a[aria-current]{border-color:currentColor}.langs a:hover{border-color:currentColor}@media(max-width:560px){.logo span{display:none}.langs a{padding:5px 5px;font-size:11px}nav .btn{padding:9px 12px;font-size:12px}}</style>
+<script>
+// GA4: put the Measurement ID (G-XXXXXXX) here. Empty = analytics off.
+window.GA_ID='';
+window.track=function(name,params){if(window.gtag)gtag('event',name,params||{});};
+if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(t);
+ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID);}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600&family=Noto+Serif+JP:wght@500;600&display=swap" rel="stylesheet">
+<style>:root{--serif:'Cormorant Garamond','Noto Serif JP',serif;--caps:'Cinzel','Noto Serif JP',serif;--sans:'Noto Sans JP',system-ui,sans-serif}.th,.hero .thline,.th *{font-family:'Noto Serif JP',serif}body{font-weight:400}</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <a href="#top" class="logo"><img src="../img/logo.jpg" alt="Wiengket Heritage logo"><span><b>WIENGKET</b><small>Heritage 1964</small></span></a>
+    <div class="links">
+      <a href="#top" data-en="Home" data-th="หน้าแรก">ホーム</a>
+      <a href="#rooms" data-en="Rooms" data-th="ห้องพัก">客室</a>
+      <a href="#story" data-en="Our Story" data-th="เรื่องราว">ストーリー</a>
+      <a href="#reviews" data-en="Reviews" data-th="รีวิว">口コミ</a>
+      <a href="#facilities" data-en="Facilities" data-th="สิ่งอำนวยความสะดวก">設備</a>
+      <a href="#policies" data-en="Policies" data-th="นโยบาย">ポリシー</a>
+      <a href="#location" data-en="Location" data-th="ที่ตั้ง">アクセス</a>
+      <a href="#eat" data-en="Food" data-th="ร้านอาหาร">グルメ</a>
+    </div>
+    <div style="display:flex;align-items:center">
+      <button class="menu" id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button>
+      <div class="langs" aria-label="Language"><a href="../index.html" hreflang="en" lang="en">EN</a><a href="../th/index.html" hreflang="th" lang="th">ไทย</a><a href="../zh/index.html" hreflang="zh-Hans" lang="zh-Hans">中文</a><a href="../ja/index.html" hreflang="ja" lang="ja" aria-current="page">日本語</a></div>
+      <a href="#book" class="btn btn-solid" data-en="Book Direct" data-th="จองห้องพัก">予約する</a>
+    </div>
+  </div>
+</nav>
+
+<!-- 01 HERO -->
+<header class="hero" id="top">
+  <div class="slide on" style="background-image:url(../img/deluxe1.jpg)"></div>
+  <div class="slide" style="background-image:url(../img/exterior.jpg)"></div>
+  <div class="slide" style="background-image:url(../img/fam1.jpg)"></div>
+  <div class="slide" style="background-image:url(../img/deluxe2.jpg)"></div>
+  <div class="wrap hero-copy">
+    <p class="eyebrow">バンコク旧市街 · プラナコーン</p>
+    <h1>WIENGKET<br>HERITAGE 1964</h1>
+    <p class="thline">旧市街に抱かれた<br>現代の心地よさ</p>
+    <div class="rule"></div>
+    <p class="sub" data-en="A heritage building. A contemporary stay. A local Bangkok experience." data-th="อาคารเก่าแก่ · การพักผ่อนร่วมสมัย · ประสบการณ์กรุงเทพฯ แบบคนท้องถิ่น">歴史ある建物で、現代的な滞在と、地元バンコクの体験を。</p>
+    <div class="badge"><span class="sc">9.4</span><small><b>スーパー · 口コミ 466 件</b><br>スタッフ 9.8 · 清潔さ 9.8</small></div>
+  </div>
+  <div class="scrollcue"></div>
+</header>
+
+<!-- 02 BOOKING WIDGET -->
+<div class="wrap booker" id="book">
+  <form id="bookForm">
+    <label>チェックイン<input type="date" id="ci" required></label>
+    <label>チェックアウト<input type="date" id="co" required></label>
+    <label>人数<select id="gu"><option>大人 1 名</option><option selected>大人 2 名</option><option>3 名</option><option>4 名</option><option>ファミリー（2+2）</option></select></label>
+    <label>客室<select id="rm"><option>指定なし</option><option>Standard Double</option><option>Superior King</option><option>Superior Twin</option><option>Superior Studio</option><option>Deluxe Double Balcony</option><option>Family Room with Balcony</option></select></label>
+    <button type="submit">空室を確認 →</button>
+  </form>
+  <p class="note">Booking.comで空室を確認し、そのままご予約いただけます。先に質問したい方は <a href="#" id="askLine" style="text-decoration:underline">LINE でお問い合わせ</a></p>
+</div>
+
+<!-- 03 DIRECT BENEFIT STRIP -->
+<div class="strip">
+  <div class="wrap">
+    <div><svg viewBox="0 0 32 32"><path d="M6 16l10-10h10v10L16 26z"/><circle cx="21" cy="11" r="2"/></svg><span>安心のご予約<b>Booking.com</b></span></div>
+    <div><svg viewBox="0 0 32 32"><path d="M4 22V10M4 18h24v4M28 22v-6a4 4 0 00-4-4H12v6"/></svg><span>客室料金<b>1,500 バーツ〜</b></span></div>
+    <div><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/></svg><span>チェックイン / アウト<b>14:00 · 12:00</b></span></div>
+    <div><svg viewBox="0 0 32 32"><path d="M7 12h16v7a7 7 0 01-7 7h-2a7 7 0 01-7-7zM23 14h2a3 3 0 010 6h-2M11 5c0 2 2 2 2 4M16 5c0 2 2 2 2 4"/></svg><span>無料<b>リフレッシュメント</b></span></div>
+    <div><svg viewBox="0 0 32 32"><path d="M16 4l3.5 7.5L28 12l-6 6 1.5 8.5L16 22l-7.5 4.5L10 18l-6-6 8.5-.5z"/></svg><span>口コミ評価<b>9.4 / 10</b></span></div>
+  </div>
+</div>
+
+<!-- 04 HIGHLIGHTS -->
+<section>
+  <div class="wrap">
+    <p class="eyebrow rv">選ばれる理由</p>
+    <h2 class="h2 rv d1" style="margin-top:12px">4 つの理由</h2>
+    <div class="why">
+      <article class="rv"><div class="num">01</div><h3>旧市街を歩いて巡る</h3><p data-en="The Grand Palace, Wat Pho, Khao San Road and Democracy Monument are all within walking distance — no taxis, no traffic." data-th="เดินถึงพระบรมมหาราชวัง วัดโพธิ์ ถนนข้าวสาร และอนุสาวรีย์ประชาธิปไตย ไม่ต้องเรียกแท็กซี่ ไม่ต้องเจอรถติด">王宮、ワット・ポー、カオサン通り、民主記念塔はすべて徒歩圏内。タクシーも渋滞も気にせず観光できます。</p></article>
+      <article class="rv d1"><div class="num">02</div><h3>清潔で快適</h3><p data-en="Guests rate our cleanliness 9.8 and comfort 9.8. Crisp white linen, quality beds and daily housekeeping." data-th="แขกให้คะแนนความสะอาด 9.8 และความสบาย 9.8 ผ้าปูขาวสะอาด เตียงนอนคุณภาพ ทำความสะอาดทุกวัน">清潔さ 9.8、快適さ 9.8 の高評価。真っ白なリネン、上質なベッド、毎日の清掃。</p></article>
+      <article class="rv d2"><div class="num">03</div><h3>物語のある建物</h3><p data-en="Stay inside the 1964 Wiengket Building — once home to Roongroj Tour, now reborn as a warm, contemporary heritage stay." data-th="พักในอาคารเวียงเกตุ ปี 1964 อดีตที่ตั้งรุ่งโรจน์ทัวร์ วันนี้กลายเป็นที่พักร่วมสมัยที่อบอุ่น">1964 年建築の Wiengket ビルに滞在。かつて Roongroj Tour があった建物が、温かみのある現代的な宿に生まれ変わりました。</p></article>
+      <article class="rv d3"><div class="num">04</div><h3>心のこもったおもてなし</h3><p data-en="Handwritten welcome cards, local tips and a team guests call “very special and helpful”." data-th="การ์ดต้อนรับเขียนด้วยลายมือ คำแนะนำแบบคนท้องถิ่น และทีมงานที่แขกบอกว่า “ใส่ใจเป็นพิเศษ”">手書きのウェルカムカード、地元ならではのおすすめ情報、そして「とても親切で頼りになる」と評判のスタッフ。</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 05 OUR STORY -->
+<section class="story" id="story">
+  <div class="wrap grid">
+    <div>
+      <p class="eyebrow rv">ストーリー</p>
+      <h2 class="rv d1">旅の拠点から<br>歴史ある宿へ</h2>
+      <p class="lead th rv d2">旧市街に抱かれた現代の心地よさ</p>
+      <p class="rv d2" data-en="Wiengket is a family name. Two generations of the Wiengket family made and sold traditional Thai remedies in Old Bangkok, and their home, Baan Thepthap, still stands near the Khok Wua intersection. In 1964 the family completed the Wiengket Building on its own land. From around 1987 it was home to Roongroj Tour Travel Center, run by a member of the family, where journeys began for countless travelers." data-th="เวียงเกตุคือนามสกุลของครอบครัว สองรุ่นของตระกูลเวียงเกตุผลิตและจำหน่ายยาแผนโบราณในย่านเมืองเก่า บ้านของครอบครัว “บ้านเทพทับ” ยังตั้งอยู่ใกล้สี่แยกคอกวัวจนถึงวันนี้ ในปี 1964 ครอบครัวสร้างอาคารเวียงเกตุขึ้นบนที่ดินของตนเอง และตั้งแต่ราว พ.ศ. 2530 อาคารนี้เป็นที่ตั้งของรุ่งโรจน์ทัวร์ ทราเวล เซ็นเตอร์ ซึ่งดำเนินการโดยคนในครอบครัว จุดเริ่มต้นการเดินทางของผู้คนมากมาย">Wiengket は家族の姓です。Wiengket 家は二代にわたりバンコク旧市街でタイの伝統薬を製造・販売してきました。一家の邸宅「バーン・テープタップ」は今もコークウア交差点の近くに残っています。1964 年、一家は自らの土地に Wiengket ビルを完成させました。1987 年頃からは、一族が営む Roongroj Tour Travel Center として、数多くの旅の出発点となってきました。</p>
+      <p class="rv d3" data-en="Today, we have reimagined it as Wiengket Heritage 1964: a contemporary stay that keeps the soul of Old Bangkok — shuttered windows, wooden panelling, patterned tiles — and the rhythm of the neighbourhood right outside your door." data-th="วันนี้ เราตีความอาคารใหม่เป็น Wiengket Heritage 1964 ที่พักร่วมสมัยที่ยังคงจิตวิญญาณของเมืองเก่า ทั้งหน้าต่างบานเกล็ด ผนังไม้ และกระเบื้องลายโบราณ พร้อมจังหวะชีวิตของชุมชนอยู่หน้าประตู">現在、私たちはこの建物を Wiengket Heritage 1964 として再生しました。鎧戸の窓、木の壁、模様タイルなど旧市街の趣を残しながら、扉の外には下町の日常が広がる現代的な宿です。</p>
+      <p class="tag rv">同じ場所で、新しい物語を</p>
+      <div class="timeline">
+        <div><b>1964</b><small>Wiengket ビル</small></div><i></i>
+        <div><b>1987年頃</b><small>Roongroj Tour Travel Center</small></div><i></i>
+        <div><b>現在</b><small>Wiengket Heritage 1964</small></div>
+      </div>
+    </div>
+    <div class="rv d1">
+      <figure class="archival"><span class="tape"></span><img class="ph" src="../img/exterior.jpg" alt="The Wiengket Building today, Tanao Road, Old Town Bangkok" loading="lazy"><figcaption data-en="The Wiengket Building today" data-th="อาคารเวียงเกตุ วันนี้">現在の Wiengket ビル</figcaption></figure>
+      <figure class="snap rv"><img src="../img/thepthap.jpg" alt="Baan Thepthap, the Wiengket family home near Khok Wua" loading="lazy"><figcaption data-en="Baan Thepthap, the Wiengket family home near Khok Wua" data-th="บ้านเทพทับ บ้านของครอบครัวเวียงเกตุ ใกล้สี่แยกคอกวัว">バーン・テープタップ（Wiengket 家の邸宅・コークウア交差点近く）</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="txt rv"><p class="eyebrow">歴史を感じるディテール</p><h3>元の姿を尊重したデザイン</h3><p data-en="Blue-grey shutters, lattice transoms, a vintage piano in the lobby. Every corner was restored to feel like a Bangkok home — not a museum." data-th="บานเกล็ดสีฟ้าเทา ช่องลมไม้ฉลุ เปียโนเก่าในล็อบบี้ ทุกมุมถูกบูรณะให้รู้สึกเหมือนบ้านในกรุงเทพฯ ไม่ใช่พิพิธภัณฑ์">青灰色の鎧戸、透かし彫りの欄間、ロビーのヴィンテージピアノ。博物館ではなく、バンコクの家のように感じられるよう、細部まで修復しました。</p></div>
+  <div class="img clip"><img src="../img/hall.jpg" alt="Hallway with lattice transom doors" loading="lazy"></div>
+  <div class="img clip"><img src="../img/piano.jpg" alt="Vintage piano in the lobby" loading="lazy"></div>
+  <div class="img clip"><img src="../img/facade.jpg" alt="Wiengket building facade" loading="lazy"></div>
+</div>
+
+<!-- 06/07 ROOMS -->
+<section class="rooms" id="rooms">
+  <div class="wrap">
+    <div class="top">
+      <div><p class="eyebrow rv">客室</p><h2 class="h2 rv d1" style="margin-top:10px">予約の前に<br>実際の客室を</h2></div>
+      <p class="rv d2">全 6 タイプの客室写真はすべて実際の客室です。画像をタップしてギャラリーを見てから、気に入った客室を予約できます。</p>
+    </div>
+    <div class="filters rv">
+      <button class="on" data-f="all">すべての客室</button>
+      <button data-f="double">ダブルルーム</button>
+      <button data-f="twin">ツインルーム</button>
+      <button data-f="family">ファミリールーム</button>
+    </div>
+    <div class="rgrid" id="rgrid"></div>
+  </div>
+</section>
+
+<div class="marq"><div>
+  バンコク旧市街<span>✦</span>SINCE 1964<span>✦</span>Booking.com で予約<span>✦</span>王宮まで徒歩圏<span>✦</span>清潔さ 9.8<span>✦</span>
+  バンコク旧市街<span>✦</span>SINCE 1964<span>✦</span>Booking.com で予約<span>✦</span>王宮まで徒歩圏<span>✦</span>清潔さ 9.8<span>✦</span>
+</div></div>
+
+<!-- REVIEWS -->
+<section class="reviews" id="reviews">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <p class="eyebrow rv">ゲストの口コミ</p>
+        <h2 class="h2 rv d1" style="margin-top:10px">ゲストの声</h2>
+        <div class="score rv d2"><span class="big" data-count="9.4">0.0</span><div><span class="lbl">スーパー</span><small>認証済み口コミ 466 件より</small></div></div>
+        <div class="bars">
+          <div class="bar rv"><span>スタッフ</span><span class="t"><i data-w="98"></i></span><b>9.8</b></div>
+          <div class="bar rv"><span>清潔さ</span><span class="t"><i data-w="98"></i></span><b>9.8</b></div>
+          <div class="bar rv"><span>快適さ</span><span class="t"><i data-w="98"></i></span><b>9.8</b></div>
+          <div class="bar rv"><span>コストパフォーマンス</span><span class="t"><i data-w="96"></i></span><b>9.6</b></div>
+          <div class="bar rv"><span>設備</span><span class="t"><i data-w="96"></i></span><b>9.6</b></div>
+          <div class="bar rv"><span>ロケーション</span><span class="t"><i data-w="89"></i></span><b>8.9</b></div>
+          <div class="bar rv"><span>総合</span><span class="t"><i data-w="94"></i></span><b>9.4</b></div>
+        </div>
+        <div class="verify"><a class="vbadge" href="https://www.booking.com/hotel/th/wiengket-heritage-1964.html" target="_blank" rel="noopener"><span class="vb-score">9.4</span><span><b>Booking.com</b><small>口コミ 466 件 ↗</small></span></a><a class="vbadge" href="https://www.google.com/maps/search/?api=1&query=Wiengket%20Heritage%201964&query_place_id=ChIJr3n-B2iZ4jARUecNf5OKlX4" target="_blank" rel="noopener"><span class="vb-score">4.9<em>/5</em></span><span><b>Google</b><small>口コミ 96 件 ↗</small></span></a></div>
+        <p class="src">スコアは Booking.com と Google の口コミより（2026 年 10 月確認）。バッジをタップすると最新スコアを表示します。</p>
+      </div>
+      <div class="notes">
+        <figure class="rv"><img src="../img/note2.jpg" alt="Handwritten thank-you note left by guests" loading="lazy"><figcaption>“…definitely come back here.”<br><small style="font-family:var(--sans);font-style:normal;font-size:12px;color:var(--muted)">チェックアウト時にゲストが残したメッセージ</small></figcaption></figure>
+        <figure class="rv d2"><img src="../img/note1.jpg" alt="Handwritten guest note and welcome cards" loading="lazy"><figcaption>すべての滞在は手書きのウェルカムカードから。</figcaption></figure>
+      </div>
+    </div>
+    <div class="quotes">
+      <blockquote class="rv">“The beds are very comfortable.”<cite>認証済みゲスト</cite></blockquote>
+      <blockquote class="rv d1">“Brand new… with electronic keys.”<cite>認証済みゲスト</cite></blockquote>
+      <blockquote class="rv d2">“Our host was very special and helpful.”<cite>認証済みゲスト</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- 08 FACILITIES -->
+<section class="fac" id="facilities">
+  <div class="wrap">
+    <p class="eyebrow rv">設備</p>
+    <h2 class="h2 rv d1" style="margin-top:10px">必要なものはすべて</h2>
+    <div class="fgrid rv">
+      <div><svg viewBox="0 0 36 36"><path d="M4 26V12M4 22h28v4M32 26v-6a4 4 0 00-4-4H14v6M8 18a2 2 0 104 0 2 2 0 00-4 0"/></svg>快適なベッド<small>上質なリネン</small></div>
+      <div><svg viewBox="0 0 36 36"><rect x="4" y="9" width="28" height="11" rx="2"/><path d="M8 16h20M11 24c0 2-2 2-2 4M18 24c0 2-2 2-2 4M25 24c0 2-2 2-2 4"/></svg>エアコン<small>全室完備</small></div>
+      <div><svg viewBox="0 0 36 36"><rect x="4" y="7" width="28" height="18" rx="1"/><path d="M13 30h10M18 25v5"/></svg>テレビ<small>客室内</small></div>
+      <div><svg viewBox="0 0 36 36"><path d="M5 14a19 19 0 0126 0M9 19a13 13 0 0118 0M13 24a7 7 0 0110 0"/><circle cx="18" cy="28" r="1.5"/></svg>無料 Wi-Fi<small>館内全域</small></div>
+      <div><svg viewBox="0 0 36 36"><path d="M12 8h5v3l2 3v16h-9V14l2-3zM21 10h5v3l2 3v14h-7"/></svg>飲料水<small>無料</small></div>
+      <div><svg viewBox="0 0 36 36"><path d="M6 20h24v2a7 7 0 01-7 7H13a7 7 0 01-7-7zM9 20V8a3 3 0 016 0M12 29l-1 3M24 29l1 3"/></svg>専用バスルーム<small>アメニティ付き</small></div>
+      <div><svg viewBox="0 0 36 36"><rect x="9" y="4" width="18" height="28" rx="2"/><path d="M9 14h18M13 8v3M13 18v4"/></svg>冷蔵庫<small>共用</small></div>
+      <div><svg viewBox="0 0 36 36"><path d="M18 9a3 3 0 113 3c-1 0-3 1-3 3v1M4 28l14-12 14 12z"/></svg>客室清掃<small>毎日</small></div>
+    </div>
+
+    <!-- 09 COMPLIMENTARY CORNER -->
+    <div class="corner">
+      <div class="img clip"><img src="../img/water.jpg" alt="Drinking water and glasses in room" loading="lazy"></div>
+      <div class="txt rv">
+        <p class="eyebrow">無料サービス</p>
+        <h3>リフレッシュメントコーナー</h3>
+        <p class="th" style="font-size:18px;margin-bottom:10px">ご滞在中のすべてのゲストが無料でご利用いただけます</p>
+        <p data-en="Coffee, tea and light snacks, laid out in our shared corner for you to enjoy anytime — a small pause before the next Old Town walk." data-th="กาแฟ ชา และของว่างเล็ก ๆ ให้บริการในพื้นที่ส่วนกลาง เชิญแวะพักได้ตลอดวัน ก่อนออกไปเดินเที่ยวเมืองเก่าต่อ">共用スペースにコーヒー、紅茶、軽いお菓子をご用意。旧市街散策の合間に、いつでもひと休みできます。</p>
+      </div>
+      <div class="img clip"><img src="../img/corner.jpg" alt="Complimentary coffee and snack corner" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- POLICIES -->
+<section class="pol" id="policies">
+  <div class="wrap">
+    <p class="eyebrow rv">ご予約の前に</p>
+    <h2 class="h2 rv d1" style="margin-top:10px">宿泊ポリシー</h2>
+    <div class="pgrid rv">
+      <div><h3>チェックイン / アウト</h3><p>チェックイン 14:00〜 · チェックアウト 12:00 まで</p></div>
+      <div><h3>キャンセル</h3><p>到着の 3 日前まで無料でキャンセルできます。それ以降のキャンセルおよび不泊の場合は 1 泊分を申し受けます。</p></div>
+      <div><h3>お支払い</h3><p>現金・カードがご利用いただけます。</p></div>
+      <div><h3>チェックイン時の身分証</h3><p>パスポートが必要です（タイ国籍の方はタイ身分証明書）。</p></div>
+      <div><h3>お子様・エキストラベッド</h3><p><span class="tbc">TBC</span></p></div>
+      <div><h3>朝食</h3><p>朝食の提供はありません。無料のリフレッシュメントコーナー（Complimentary Refreshment Corner）をご利用ください。</p></div>
+      <div><h3>エレベーター / 階段</h3><p>階段のみ（エレベーターなし）。</p></div>
+      <div><h3>喫煙</h3><p>館内全面禁煙です。</p></div>
+      <div><h3>ペット</h3><p>ペットの同伴はできません。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10/11 OLD BANGKOK + LOCATION -->
+<section class="loc" id="location">
+  <div class="wrap grid">
+    <div>
+      <p class="eyebrow rv">アクセス</p>
+      <h2 class="h2 rv d1" style="margin-top:10px">旧市街を歩いて巡る</h2>
+      
+      <ul class="dist sights"><li data-n="s1"><span class="num">1</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.759,100.4975" target="_blank" rel="noopener" title="Google マップで開く">カオサン通り ↗</a><small>屋台、バー、ナイトマーケット。ホテルの通りのすぐ先。</small></div><span>徒歩 6 分<em>350 m</em></span></li><li data-n="s2"><span class="num">2</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.7567,100.5018" target="_blank" rel="noopener" title="Google マップで開く">民主記念塔 ↗</a><small>ラーチャダムヌーン通りのランドマーク。</small></div><span>徒歩 7 分<em>410 m</em></span></li><li data-n="s3"><span class="num">3</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.76,100.4995" target="_blank" rel="noopener" title="Google マップで開く">ワット・ボウォーンニウェート ↗</a><small>緑の中庭が静かな王室寺院。</small></div><span>徒歩 8 分<em>480 m</em></span></li><li data-n="s4"><span class="num">4</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.7512,100.5012" target="_blank" rel="noopener" title="Google マップで開く">サオチンチャー & ワット・スタット ↗</a><small>赤い大ブランコと壮麗な寺院。</small></div><span>徒歩 11 分<em>620 m</em></span></li><li data-n="s5"><span class="num">5</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.7576,100.4925" target="_blank" rel="noopener" title="Google マップで開く">バンコク国立博物館 ↗</a><small>旧宮殿で見るタイの美術と歴史。</small></div><span>徒歩 11 分<em>630 m</em></span></li><li data-n="s6"><span class="num">6</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.7546,100.4925" target="_blank" rel="noopener" title="Google マップで開く">サナームルアン ↗</a><small>王宮を望む王宮前広場。</small></div><span>徒歩 11 分<em>620 m</em></span></li><li data-n="s7"><span class="num">7</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.7546,100.504" target="_blank" rel="noopener" title="Google マップで開く">ローハ・プラサート（ワット・ラチャナダラーム） ↗</a><small>37 本の尖塔を持つ金属の城。</small></div><span>徒歩 11 分<em>650 m</em></span></li><li data-n="s8"><span class="num">8</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.7539,100.5066" target="_blank" rel="noopener" title="Google マップで開く">ゴールデン・マウント（ワット・サケット） ↗</a><small>登ると旧市街を一望。</small></div><span>徒歩 16 分<em>950 m</em></span></li><li data-n="s9"><span class="num">9</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.7637,100.4952" target="_blank" rel="noopener" title="Google マップで開く">プラスメン砦 & サンティチャイプラカーン公園 ↗</a><small>川沿いの砦と公園。夕日がきれい。</small></div><span>徒歩 16 分<em>920 m</em></span></li><li data-n="s10"><span class="num">10</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.75,100.4913" target="_blank" rel="noopener" title="Google マップで開く">王宮 & ワット・プラケオ ↗</a><small>必見。肩と膝を隠す服装で。</small></div><span>徒歩 17 分<em>990 m</em></span></li><li data-n="s11"><span class="num">11</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.7465,100.4927" target="_blank" rel="noopener" title="Google マップで開く">ワット・ポー ↗</a><small>涅槃仏とタイ古式マッサージの総本山。</small></div><span>徒歩 21 分<em>1.2 km</em></span></li><li data-n="s12"><span class="num">12</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.7437,100.4889" target="_blank" rel="noopener" title="Google マップで開く">ワット・アルン ↗</a><small>ターティアン船着場まで歩き、渡し船で対岸へ。</small></div><span>徒歩 23 分<em>1.3 km</em></span></li><li data-n="s13"><span class="num">13</span><div><a class="nm" href="https://www.google.com/maps/search/?api=1&query=13.74,100.51" target="_blank" rel="noopener" title="Google マップで開く">チャイナタウン（ヤワラート） ↗</a><small>タクシーで約 10 分、またはサムヨートから MRT。</small></div><span>タクシー 約 10 分<em>2.2 km</em></span></li></ul>
+      <p class="rv" style="display:flex;gap:10px;margin-bottom:24px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>208/4-5 Trok Sake, Tanao Road, Old Town, Bangkok 10200</p>
+      <a class="btn btn-ghost rv" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Wiengket+Heritage+1964+Bangkok">Google マップで開く <span class="arr">→</span></a>
+    </div>
+    <div class="map s rv d1"><svg viewBox="0 0 600 600" role="img" aria-label="縮尺どおりの地図。円：ホテルから 250 m · 500 m · 1 km。"><rect width="600" height="600" fill="#efe8da"/><circle class="ring" cx="300.0" cy="300.0" r="46.6"/><text class="rl" x="337" y="263">250 m</text><circle class="ring" cx="300.0" cy="300.0" r="93.1"/><text class="rl" x="370" y="230">500 m</text><circle class="ring" cx="300.0" cy="300.0" r="186.2"/><text class="rl" x="436" y="164">1 km</text><g><line x1="20" y1="580" x2="113" y2="580" stroke="#6f6558" stroke-width="2"/><text class="rl" x="20" y="572">0</text><text class="rl" x="91" y="572">500 m</text></g><g transform="translate(570,34)"><path d="M0,-16 L7,6 L0,1 L-7,6Z" fill="#6f6558"/><text class="rl" x="-4" y="20">N</text></g><g class="p" data-n="s1"><circle cx="288.0" cy="236.0" r="11"/><text x="288.0" y="236.0">1</text></g><g class="p" data-n="s2"><circle cx="374.6" cy="283.7" r="11"/><text x="374.6" y="283.7">2</text></g><g class="p" data-n="s3"><circle cx="328.3" cy="215.3" r="11"/><text x="328.3" y="215.3">3</text></g><g class="p" data-n="s4"><circle cx="362.5" cy="397.7" r="11"/><text x="362.5" y="397.7">4</text></g><g class="p" data-n="s5"><circle cx="187.3" cy="265.0" r="11"/><text x="187.3" y="265.0">5</text></g><g class="p" data-n="s6"><circle cx="187.3" cy="327.2" r="11"/><text x="187.3" y="327.2">6</text></g><g class="p" data-n="s7"><circle cx="418.9" cy="327.2" r="11"/><text x="418.9" y="327.2">7</text></g><g class="p" data-n="s8"><circle cx="471.2" cy="341.7" r="11"/><text x="471.2" y="341.7">8</text></g><g class="p" data-n="s9"><circle cx="241.7" cy="138.6" r="11"/><text x="241.7" y="138.6">9</text></g><g class="p" data-n="s10"><circle cx="163.2" cy="422.6" r="11"/><text x="163.2" y="422.6">10</text></g><g class="p" data-n="s11"><circle cx="191.4" cy="495.1" r="11"/><text x="191.4" y="495.1">11</text></g><g class="p" data-n="s12"><circle cx="114.8" cy="553.2" r="11"/><text x="114.8" y="553.2">12</text></g><g class="p" data-n="s13"><circle cx="539.7" cy="572.0" r="11"/><text x="539.7" y="572.0">13</text></g><text class="off" x="480" y="590">↘ 2.2 km</text><g class="hotel"><circle cx="300.0" cy="300.0" r="9" stroke="#fff" stroke-width="3"/><text x="314.0" y="305.0">Wiengket</text></g></svg><p class="map-cap">縮尺どおりの地図。円：ホテルから 250 m · 500 m · 1 km。</p></div>
+  </div>
+</section>
+
+<section class="eat" id="eat">
+  <div class="wrap">
+    <p class="eyebrow rv">屋台と地元の人気店</p>
+    <h2 class="h2 rv d1" style="margin-top:10px">近くのグルメ</h2>
+    <div class="eat-layout"><div class="map food rv d1"><svg viewBox="0 0 600 600" role="img" aria-label="縮尺どおりの地図。円：ホテルから 250 m · 500 m · 1 km。"><rect width="600" height="600" fill="#efe8da"/><circle class="ring" cx="300.0" cy="300.0" r="67.5"/><text class="rl" x="352" y="248">250 m</text><circle class="ring" cx="300.0" cy="300.0" r="135.0"/><text class="rl" x="399" y="201">500 m</text><circle class="ring" cx="300.0" cy="300.0" r="270.0"/><text class="rl" x="495" y="105">1 km</text><g><line x1="20" y1="580" x2="155" y2="580" stroke="#6f6558" stroke-width="2"/><text class="rl" x="20" y="572">0</text><text class="rl" x="133" y="572">500 m</text></g><g transform="translate(570,34)"><path d="M0,-16 L7,6 L0,1 L-7,6Z" fill="#6f6558"/><text class="rl" x="-4" y="20">N</text></g><g class="p" data-n="f1"><circle cx="308.9" cy="375.6" r="11"/><text x="308.9" y="375.6">1</text></g><g class="p" data-n="f2"><circle cx="308.9" cy="414.6" r="11"/><text x="308.9" y="414.6">2</text></g><g class="p" data-n="f3"><circle cx="414.0" cy="291.4" r="11"/><text x="414.0" y="291.4">3</text></g><g class="p" data-n="f4"><circle cx="282.6" cy="207.2" r="11"/><text x="282.6" y="207.2">4</text></g><g class="p" data-n="f5"><circle cx="492.8" cy="396.6" r="11"/><text x="492.8" y="396.6">5</text></g><g class="p" data-n="f6"><circle cx="516.8" cy="390.6" r="11"/><text x="516.8" y="390.6">6</text></g><g class="p" data-n="f7"><circle cx="209.6" cy="102.0" r="11"/><text x="209.6" y="102.0">7</text></g><g class="p" data-n="f8"><circle cx="253.4" cy="168.2" r="11"/><text x="253.4" y="168.2">8</text></g><g class="hotel"><circle cx="300.0" cy="300.0" r="9" stroke="#fff" stroke-width="3"/><text x="314.0" y="305.0">Wiengket</text></g></svg><p class="map-cap">縮尺どおりの地図。円：ホテルから 250 m · 500 m · 1 km。</p></div><div class="eat-grid"><article class="eat-card rv" data-n="f1"><figure class="eat-ph"><img src="../img/food/saephun.svg" alt="イメージ: 鶏肉あんかけご飯・卵麺。タイ中華の味。" loading="lazy" width="400" height="300"><span class="ill">イメージ</span></figure><span class="eat-type"><span class="num">1</span>老舗</span><h3>セープン（แซ่พุ้น）</h3><p>鶏肉あんかけご飯・卵麺。タイ中華の味。</p><span class="eat-walk">徒歩 5 分 · 280 m</span><a class="gmap" href="https://www.google.com/maps/search/?api=1&query=13.7534,100.4984" target="_blank" rel="noopener">Google マップで開く ↗</a></article><article class="eat-card rv" data-n="f2"><figure class="eat-ph"><img src="../img/food/kpanich.svg" alt="イメージ: 老舗のマンゴー・スティッキーライス。" loading="lazy" width="400" height="300"><span class="ill">イメージ</span></figure><span class="eat-type"><span class="num">2</span>デザート</span><h3>K. パーニット</h3><p>老舗のマンゴー・スティッキーライス。</p><span class="eat-walk">徒歩 7 分 · 420 m</span><a class="gmap" href="https://www.google.com/maps/search/?api=1&query=13.7521,100.4984" target="_blank" rel="noopener">Google マップで開く ↗</a></article><article class="eat-card rv" data-n="f3"><figure class="eat-ph"><img src="../img/food/methavalai.svg" alt="イメージ: 生演奏付きの老舗タイ料理。民主記念塔のそば。" loading="lazy" width="400" height="300"><span class="ill">イメージ</span></figure><span class="eat-type"><span class="num">3</span>レストラン</span><h3>メーターワライ・ソーンデーン</h3><p>生演奏付きの老舗タイ料理。民主記念塔のそば。</p><span class="eat-walk">徒歩 7 分 · 420 m</span><a class="gmap" href="https://www.google.com/maps/search/?api=1&query=13.7562,100.502" target="_blank" rel="noopener">Google マップで開く ↗</a></article><article class="eat-card rv" data-n="f4"><figure class="eat-ph"><img src="../img/food/khaosan.svg" alt="イメージ: パッタイ、フルーツシェイク、串焼き。夜がおすすめ。" loading="lazy" width="400" height="300"><span class="ill">イメージ</span></figure><span class="eat-type"><span class="num">4</span>屋台</span><h3>カオサンの屋台</h3><p>パッタイ、フルーツシェイク、串焼き。夜がおすすめ。</p><span class="eat-walk">徒歩 6 分 · 350 m</span><a class="gmap" href="https://www.google.com/maps/search/?api=1&query=13.759,100.4975" target="_blank" rel="noopener">Google マップで開く ↗</a></article><article class="eat-card rv" data-n="f5"><figure class="eat-ph"><img src="../img/food/thipsamai.svg" alt="イメージ: 有名なパッタイ。生搾りオレンジジュースも人気。" loading="lazy" width="400" height="300"><span class="ill">イメージ</span></figure><span class="eat-type"><span class="num">5</span>老舗</span><h3>ティップサマイ</h3><p>有名なパッタイ。生搾りオレンジジュースも人気。</p><span class="eat-walk">徒歩 14 分 · 800 m</span><a class="gmap" href="https://www.google.com/maps/search/?api=1&query=13.7527,100.5047" target="_blank" rel="noopener">Google マップで開く ↗</a></article><article class="eat-card rv" data-n="f6"><figure class="eat-ph"><img src="../img/food/jayfai.svg" alt="イメージ: ミシュラン星付き屋台。カニオムレツ。行列必至。" loading="lazy" width="400" height="300"><span class="ill">イメージ</span></figure><span class="eat-type"><span class="num">6</span>屋台</span><h3>ジェイ・ファイ</h3><p>ミシュラン星付き屋台。カニオムレツ。行列必至。</p><span class="eat-walk">徒歩 14 分 · 790 m</span><a class="gmap" href="https://www.google.com/maps/search/?api=1&query=13.7525,100.5045" target="_blank" rel="noopener">Google マップで開く ↗</a></article><article class="eat-card rv" data-n="f7"><figure class="eat-ph"><img src="../img/food/cafe.svg" alt="イメージ: プラスメン砦近くの川沿いカフェと小さなバー。" loading="lazy" width="400" height="300"><span class="ill">イメージ</span></figure><span class="eat-type"><span class="num">7</span>カフェ</span><h3>プラアーティット通りのカフェ</h3><p>プラスメン砦近くの川沿いカフェと小さなバー。</p><span class="eat-walk">徒歩 14 分 · 800 m</span><a class="gmap" href="https://www.google.com/maps/search/?api=1&query=13.7625,100.495" target="_blank" rel="noopener">Google マップで開く ↗</a></article><article class="eat-card rv" data-n="f8"><figure class="eat-ph"><img src="../img/food/krapao.svg" alt="イメージ: ガパオ、カレー、マンゴーライスの気軽な店。" loading="lazy" width="400" height="300"><span class="ill">イメージ</span></figure><span class="eat-type"><span class="num">8</span>屋台</span><h3>チャクラポン通りの食堂</h3><p>ガパオ、カレー、マンゴーライスの気軽な店。</p><span class="eat-walk">徒歩 9 分 · 540 m</span><a class="gmap" href="https://www.google.com/maps/search/?api=1&query=13.7603,100.4965" target="_blank" rel="noopener">Google マップで開く ↗</a></article></div></div>
+    <p class="src-note">徒歩時間は目安です。営業日は変わることがあるため、事前にご確認ください。</p>
+  </div>
+</section>
+
+<section id="getting-here" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow rv">アクセス方法</p>
+    <h2 class="h2 rv d1" style="margin-top:10px">空港から</h2>
+    <p class="lead-note rv">距離はホテルからの計測です。運賃と所要時間は目安で、交通状況により変わります。</p>
+    <div class="routes">
+      <article class="rv"><h3>スワンナプーム空港（BKK）から</h3><p class="dist-note">直線 約 28 km · 道路 約 32〜35 km</p><ul class="modes">
+        <li><span class="mode"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 18v2M16 18v2"/><circle cx="8" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/></svg>空港バス<em class="best">最安</em></span><span><b>S1</b> カオサン – サナームルアン行き · 約 60 バーツ · 06:00〜20:00 · 1 階 7 番ゲート。カオサン / 民主記念塔で降車し、徒歩 約 400 m（5 分）。</span></li><li><span class="mode"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5h11L19 11M3 11h18v6H3zM6 17v2M18 17v2M9 4h6"/><circle cx="7" cy="14" r="1"/><circle cx="17" cy="14" r="1"/></svg>タクシー / Grab</span><span>約 400〜550 バーツ（空港手数料 50 バーツ + 高速料金込み）· 40〜70 分</span></li><li><span class="mode"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9.5" cy="13.5" r=".9"/><circle cx="14.5" cy="13.5" r=".9"/></svg>鉄道</span><span>エアポート・レイル・リンクでマッカサン駅 → MRT ペッブリー駅へ徒歩 → ブルーラインでサムヨート駅 → 徒歩 15 分または短距離タクシー。</span></li></ul></article>
+      <article class="rv d1"><h3>ドンムアン空港（DMK）から</h3><p class="dist-note">直線 約 21 km · 道路 約 25 km</p><ul class="modes">
+        <li><span class="mode"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 18v2M16 18v2"/><circle cx="8" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/></svg>空港バス<em class="best">最安</em></span><span><b>A4</b> サナームルアン行き · 50 バーツ · 06:00〜23:00、30 分間隔 · ターミナル 1、1 階 6 番ゲート。民主記念塔 / カオサンで降車し、徒歩 約 400 m（5 分）。</span></li><li><span class="mode"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5h11L19 11M3 11h18v6H3zM6 17v2M18 17v2M9 4h6"/><circle cx="7" cy="14" r="1"/><circle cx="17" cy="14" r="1"/></svg>タクシー / Grab</span><span>約 300〜450 バーツ（空港手数料 50 バーツ + 高速料金込み）· 35〜60 分</span></li><li><span class="mode"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9.5" cy="13.5" r=".9"/><circle cx="14.5" cy="13.5" r=".9"/></svg>鉄道</span><span>SRT レッドラインでクルンテープ・アピワット駅 → MRT ブルーライン（バンスー）でサムヨート駅 → 徒歩 15 分または短距離タクシー。</span></li></ul></article>
+      <article class="rv d2"><h3>最寄りの MRT：サムヨート駅</h3><p class="dist-note">ブルーライン · 約 1.1 km</p><ul class="modes">
+        <li><span class="mode"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 2.5 2V21M9 11l3-3.5 3 2.5 2.5 1M12 7.5l-1.5 6"/></svg></span><span>ホテルまで徒歩 約 15 分、またはタクシー / Grab で約 5 分。</span></li><li><span>チャイナタウン（ワット・マンコン駅）や王宮エリア（サナームチャイ駅）へも便利。</span></li></ul></article>
+    </div>
+    <div class="taxi rv">
+      <div><small class="eyebrow">運転手に見せてください</small><p class="th" id="thAddr">โรงแรมเวียงเกตุ เฮอริเทจ 1964 ถนนตะนาว ใกล้ถนนข้าวสาร และอนุสาวรีย์ประชาธิปไตย แขวงวัดบวรนิเวศ เขตพระนคร กรุงเทพฯ 10200</p></div>
+      <button type="button" id="copyAddr">住所をコピー</button>
+    </div>
+    <p class="src-note">バス情報：タイ空港公社（AOT）公式サイト。2026 年 10 月確認。</p>
+  </div>
+</section>
+
+<!-- 12/13 FINAL CTA + CONTACT -->
+<section class="final" id="contact">
+  <div class="bg" id="pbg"></div>
+  <div class="wrap">
+    <p class="eyebrow rv">お問い合わせ &amp; ご予約</p>
+    <h2 class="rv d1">ご予約は<br>こちら</h2>
+    <p class="th rv d2" style="font-size:20px">ご予約は Booking.com で。ご質問はホテルへ直接どうぞ</p>
+    <div class="perks rv d2"><span>Booking.com で安心予約</span><span>ご質問は LINE で</span><span>ホテルに直接連絡</span><span>客室 1,500 バーツ〜</span></div>
+    <div class="ctas rv d3">
+      <a class="btn btn-line" href="https://line.me/R/ti/p/~0859112977" target="_blank" rel="noopener">LINE · 085 911 2977</a>
+      <a class="btn btn-ghost" href="tel:+66859112977">電話 +66 85 911 2977</a>
+      <a class="btn btn-ghost" href="https://www.instagram.com/wiengket_heritage1964" target="_blank" rel="noopener">@wiengket_heritage1964</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><a class="logo" href="#top"><img src="../img/logo.jpg" alt=""><span><b>WIENGKET</b><small>Heritage 1964</small></span></a><p style="margin-top:16px;max-width:320px">歴史ある建物で、現代的な滞在と、地元バンコクの体験を。</p></div>
+    <div><h4>所在地</h4><p>208/4-5 Trok Sake, Tanao Road<br>Old Town, Bangkok 10200<br>チェックイン 14:00 · チェックアウト 12:00</p></div>
+    <div><h4>お問い合わせ</h4><p><a href="tel:+66859112977">Tel 085 911 2977</a><br>LINE 085 911 2977<br><a href="https://www.instagram.com/wiengket_heritage1964" target="_blank" rel="noopener">Instagram @wiengket_heritage1964</a></p></div>
+  </div>
+  <div class="wrap" style="display:block;margin-top:40px;font-size:12px;opacity:.6">© Wiengket Heritage 1964 All rights reserved.</div>
+</footer>
+
+<div class="sticky" id="sticky"><div class="p">Booking.com で予約<br><b>1,500 バーツ〜</b></div><a href="#book" class="btn btn-solid">予約する →</a></div>
+
+<div class="lb" id="lb">
+  <button class="x" aria-label="Close">×</button>
+  <button class="nav prev" aria-label="Previous">‹</button>
+  <img id="lbImg" alt="">
+  <div class="cap" id="lbCap"></div>
+  <a class="btn btn-solid go" id="lbGo" href="#book">この客室を予約 →</a>
+  <button class="nav next" aria-label="Next">›</button>
+</div>
+
+<script>
+const ROOMS=[
+ {n:"Standard Double",b:"ダブルベッド",sz:20,no:"204",p:1650,tag:"お得",f:["double"],k:"アートを飾った落ち着いた客室。徒歩で街歩きを楽しむ一人旅やカップルに。",imgs:["std1","std2","detail","bath1","towel"]},
+ {n:"Superior King",b:"キングベッド",sz:20,no:"201 · 203",p:1750,tag:"人気 No.1",f:["double"],k:"背の高い鎧戸の窓から光が差し込み、デスク付き。長期滞在やリモートワークに。",imgs:["supd1","supd2","supd3","bath3","door"]},
+ {n:"Superior Twin",b:"ツインベッド",sz:20,no:"202",p:1750,tag:"友人向け",f:["twin"],k:"ベッド 2 台。友人や同僚と旧市街を巡る拠点に。",imgs:["twin1","twin2","twin3","bath4"]},
+ {n:"Superior Studio",b:"ダブルベッド",sz:28,no:"205",p:1950,tag:"広々",f:["double"],k:"二面採光の広い角部屋。ゆったりくつろげます。",imgs:["studio1","studio2","studio3","bath5"]},
+ {n:"Deluxe Double Balcony",b:"ダブルベッド",sz:27,no:"303 · 304",p:2150,tag:"ゲストに人気",f:["double"],k:"専用のタイル張りバルコニーから、目覚める旧市街を眺めて。カップルに人気。",imgs:["deluxe1","deluxe2","deluxe3","balcony2","street","bath2"]},
+ {n:"Family Room with Balcony",b:"ダブルベッド 2 台",sz:32,no:"301 · 302",p:2950,tag:"バルコニー付き",f:["family"],k:"天蓋付きダブルベッド 2 台の広い客室。家族や少人数グループに。",imgs:["fam1","fam2","fam3","bath3"]}
+];
+const g=document.getElementById('rgrid');
+ROOMS.forEach((r,i)=>{
+  const el=document.createElement('article');el.className='room rv'+(i%3?' d'+(i%3):'');el.dataset.f=r.f.join(' ');
+  el.innerHTML=`<div class="main" data-r="${i}" data-i="0"><img src="../img/${r.imgs[0]}.jpg" alt="${r.n} ${r.b}" loading="lazy"><span class="pill">${r.tag}</span><span class="count">⤢ 写真 ${r.imgs.length} 枚</span></div>
+  <div class="body"><h3>${i+1}. ${r.n}</h3><div class="bed">${r.b}</div>
+  <div class="thumbs">${r.imgs.slice(1,4).map((s,j)=>`<img src="../img/${s}.jpg" data-r="${i}" data-i="${j+1}" alt="${r.n} photo ${j+2}" loading="lazy">`).join('')}</div>
+  <div class="specs"><div><small>広さ</small><span>${r.sz} m²</span></div><div><small>部屋番号</small><span>${r.no}</span></div><div><small>1 泊〜</small><span class="pr">${r.p.toLocaleString("en-US")} バーツ</span></div></div>
+  <p class="feat">${r.k}</p>
+  <div class="acts"><button data-r="${i}" data-i="0">写真をすべて見る</button><a class="book" href="#book" data-room="${i}">この客室を予約 →</a></div></div>`;
+  g.appendChild(el);
+});
+// filters
+document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.querySelectorAll('.room').forEach(r=>r.classList.toggle('hide',b.dataset.f!=='all'&&!r.dataset.f.includes(b.dataset.f)));
+});
+// book this room -> preselect
+const rm=document.getElementById('rm');
+document.addEventListener('click',e=>{const a=e.target.closest('[data-room]');if(a){rm.selectedIndex=+a.dataset.room+1;}});
+// lightbox
+const lb=document.getElementById('lb'),li=document.getElementById('lbImg'),lc=document.getElementById('lbCap');let cr=0,ci=0;
+function show(){const r=ROOMS[cr];li.src='../img/'+r.imgs[ci]+'.jpg';lc.innerHTML=`${r.n}<small>${r.b} · ${ci+1} / ${r.imgs.length} 枚目</small>`;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-r]');if(t&&!t.closest('#lb')){cr=+t.dataset.r;ci=+t.dataset.i;show();lb.classList.add('open');}});
+lb.querySelector('.x').onclick=()=>lb.classList.remove('open');
+lb.querySelector('.next').onclick=()=>{ci=(ci+1)%ROOMS[cr].imgs.length;show()};
+lb.querySelector('.prev').onclick=()=>{ci=(ci-1+ROOMS[cr].imgs.length)%ROOMS[cr].imgs.length;show()};
+document.getElementById('lbGo').onclick=()=>{rm.selectedIndex=cr+1;lb.classList.remove('open')};
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')lb.classList.remove('open');if(e.key==='ArrowRight')lb.querySelector('.next').click();if(e.key==='ArrowLeft')lb.querySelector('.prev').click();});
+// conversion tracking (fires only when GA_ID is set)
+document.addEventListener('click',e=>{const a=e.target.closest('a,button');if(!a)return;
+  const h=a.getAttribute('href')||'';
+  if(h.startsWith('tel:'))track('call_click');
+  else if(h.includes('line.me')||a.id==='askLine')track('line_click');
+  else if(a.closest('#bookForm')||h==='#book')track('book_click');});
+document.getElementById('copyAddr').onclick=function(){const el=document.getElementById('thAddr');
+  (navigator.clipboard?navigator.clipboard.writeText(el.innerText):Promise.reject()).then(()=>{this.textContent='Copied'}).catch(()=>{const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r)})};
+// mobile menu
+const mb=document.getElementById('menuBtn');mb.onclick=()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o);mb.textContent=o?'×':'☰'};
+document.querySelectorAll('.links a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');mb.textContent='☰';mb.setAttribute('aria-expanded','false')}));
+// map <-> list highlight
+document.querySelectorAll('[data-n]').forEach(el=>{const n=el.dataset.n;
+  const on=v=>document.querySelectorAll('[data-n="'+n+'"]').forEach(x=>x.classList.toggle('hl',v));
+  el.addEventListener('mouseenter',()=>on(true));el.addEventListener('mouseleave',()=>on(false));});
+// hero slideshow
+const sl=[...document.querySelectorAll('.hero .slide')];let s=0;setInterval(()=>{sl[s].classList.remove('on');s=(s+1)%sl.length;sl[s].classList.add('on')},5500);
+// dates default
+const d=new Date(),f=x=>x.toISOString().slice(0,10);const ciI=document.getElementById('ci'),coI=document.getElementById('co');
+ciI.value=f(new Date(d.getTime()+7*864e5));coI.value=f(new Date(d.getTime()+10*864e5));ciI.min=f(d);
+ciI.onchange=()=>{if(coI.value<=ciI.value)coI.value=f(new Date(new Date(ciI.value).getTime()+864e5))};
+// BOOKING: paste the Little Hotelier URL (Setup > Live booking engine URL), e.g. https://book-directonline.com/properties/XXXX . Empty = fall back to LINE.
+const BOOKING_ENGINE_URL='';
+// Little Hotelier: passes dates + guests so the guest lands on live availability.
+function lhUrl(){const g=[[1,0],[2,0],[3,0],[4,0],[2,2]][document.getElementById('gu').selectedIndex]||[2,0];
+  const p=new URLSearchParams({locale:'ja','items[0][adults]':g[0],'items[0][children]':g[1],'items[0][infants]':0,currency:'THB',checkInDate:ciI.value,checkOutDate:coI.value,trackPage:'yes'});
+  return BOOKING_ENGINE_URL.split('?')[0]+'?'+p.toString();}
+// OTA booking (no direct payment gateway): opens Booking.com with dates + guests pre-filled.
+const OTA_URL='https://www.booking.com/hotel/th/wiengket-heritage-1964.html';
+function otaUrl(){const g=[[1,0],[2,0],[3,0],[4,0],[2,2]][document.getElementById('gu').selectedIndex]||[2,0];
+  const p=new URLSearchParams({checkin:ciI.value,checkout:coI.value,group_adults:g[0],group_children:g[1],no_rooms:1,selected_currency:'THB',lang:'ja'});
+  if(g[1])p.append('age','5'),p.append('age','5');
+  return OTA_URL+'?'+p.toString();}
+function go(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
+function lineMsg(){return 'https://line.me/R/oaMessage/~0859112977/?'+encodeURIComponent(`Hello Wiengket Heritage 1964! I'd like to ask about a booking.\nCheck-in: ${ciI.value}\nCheck-out: ${coI.value}\nGuests: ${document.getElementById('gu').value}\nRoom: ${rm.value}`);}
+document.getElementById('bookForm').onsubmit=e=>{e.preventDefault();
+  if(BOOKING_ENGINE_URL){go(lhUrl())}else{go(otaUrl())}
+};
+document.getElementById('askLine').onclick=e=>{e.preventDefault();go(lineMsg())};
+// reveal + bars + counter
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const t=en.target;t.classList.add('in');
+  t.querySelectorAll?.('i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%');
+  if(t.querySelector?.('[data-count]')){const c=t.querySelector('[data-count]'),to=+c.dataset.count;let v=0;const st=setInterval(()=>{v+=to/50;if(v>=to){v=to;clearInterval(st)}c.textContent=v.toFixed(1)},28)}
+  io.unobserve(t)}),{threshold:.18});
+document.querySelectorAll('.rv,.clip').forEach(el=>io.observe(el));
+setTimeout(()=>document.querySelectorAll('.rv:not(.in)').forEach(el=>el.classList.add('in')),1500);
+// nav + sticky + parallax
+const nav=document.getElementById('nav'),st=document.getElementById('sticky'),pbg=document.getElementById('pbg'),fin=document.getElementById('contact');
+addEventListener('scroll',()=>{const y=scrollY;nav.classList.toggle('solid',y>60);st.classList.toggle('show',y>innerHeight*.9&&innerWidth<900);
+  const r=fin.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)pbg.style.transform=`translateY(${(r.top-innerHeight/2)*-.15}px)`;},{passive:true});
+</script>
+</body>
+</html>

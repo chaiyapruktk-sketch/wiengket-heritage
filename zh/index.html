@@ -702,7 +702,7 @@ document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{
 });
 // book this room -> preselect
 const rm=document.getElementById('rm');
-document.addEventListener('click',e=>{const a=e.target.closest('[data-room]');if(a){rm.selectedIndex=+a.dataset.room+1;}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-room]');if(a){e.preventDefault();rm.selectedIndex=+a.dataset.room+1;go(otaUrl());}});
 // lightbox
 const lb=document.getElementById('lb'),li=document.getElementById('lbImg'),lc=document.getElementById('lbCap');let cr=0,ci=0;
 function show(){const r=ROOMS[cr];li.src='../img/'+r.imgs[ci]+'.jpg';lc.innerHTML=`${r.n}<small>${r.b} · 第 ${ci+1} / ${r.imgs.length} 张</small>`;}
@@ -710,7 +710,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-r]');if(t&
 lb.querySelector('.x').onclick=()=>lb.classList.remove('open');
 lb.querySelector('.next').onclick=()=>{ci=(ci+1)%ROOMS[cr].imgs.length;show()};
 lb.querySelector('.prev').onclick=()=>{ci=(ci-1+ROOMS[cr].imgs.length)%ROOMS[cr].imgs.length;show()};
-document.getElementById('lbGo').onclick=()=>{rm.selectedIndex=cr+1;lb.classList.remove('open')};
+document.getElementById('lbGo').onclick=e=>{e.preventDefault();rm.selectedIndex=cr+1;lb.classList.remove('open');go(otaUrl());};
 document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')lb.classList.remove('open');if(e.key==='ArrowRight')lb.querySelector('.next').click();if(e.key==='ArrowLeft')lb.querySelector('.prev').click();});
 // conversion tracking (fires only when GA_ID is set)
 document.addEventListener('click',e=>{const a=e.target.closest('a,button');if(!a)return;
@@ -744,7 +744,7 @@ const OTA_URL='https://www.booking.com/hotel/th/wiengket-heritage-1964.html';
 function otaUrl(){const g=[[1,0],[2,0],[3,0],[4,0],[2,2]][document.getElementById('gu').selectedIndex]||[2,0];
   const p=new URLSearchParams({checkin:ciI.value,checkout:coI.value,group_adults:g[0],group_children:g[1],no_rooms:1,selected_currency:'THB',lang:'zh-cn'});
   if(g[1])p.append('age','5'),p.append('age','5');
-  return OTA_URL+'?'+p.toString();}
+  return OTA_URL+'?'+p.toString()+'#availability';}
 function go(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
 function lineMsg(){return 'https://line.me/R/oaMessage/~0859112977/?'+encodeURIComponent(`Hello Wiengket Heritage 1964! I'd like to ask about a booking.\nCheck-in: ${ciI.value}\nCheck-out: ${coI.value}\nGuests: ${document.getElementById('gu').value}\nRoom: ${rm.value}`);}
 document.getElementById('bookForm').onsubmit=e=>{e.preventDefault();

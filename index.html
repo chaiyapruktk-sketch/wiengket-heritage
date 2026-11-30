@@ -730,7 +730,7 @@ const sl=[...document.querySelectorAll('.hero .slide')];let s=0;setInterval(()=>
 // dates default
 const d=new Date(),f=x=>x.toISOString().slice(0,10);const ciI=document.getElementById('ci'),coI=document.getElementById('co');
 ciI.value=f(new Date(d.getTime()+7*864e5));coI.value=f(new Date(d.getTime()+10*864e5));ciI.min=f(d);
-ciI.onchange=()=>{if(coI.value<=ciI.value)coI.value=f(new Date(new Date(ciI.value).getTime()+864e5))};
+ciI.onchange=()=>{if(coI.value<=ciI.value)coI.value=f(new Date(new Date(ciI.value).getTime()+864e5));coI.min=f(new Date(new Date(ciI.value).getTime()+864e5));setTimeout(()=>{coI.focus();try{coI.showPicker()}catch(_){}},150)};
 // BOOKING: paste the Little Hotelier URL (Setup > Live booking engine URL), e.g. https://book-directonline.com/properties/XXXX . Empty = fall back to LINE.
 const BOOKING_ENGINE_URL='';
 // Little Hotelier: passes dates + guests so the guest lands on live availability.

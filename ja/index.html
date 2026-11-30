@@ -427,7 +427,7 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
 <div class="wrap booker" id="book">
   <form id="bookForm">
     <label>チェックイン<input type="date" id="ci" required></label>
-    <label>チェックアウト<input type="date" id="co" required></label>
+    <label>チェックアウト<input type="date" id="co" required><span id="nights" style="font-size:12px;letter-spacing:0;text-transform:none;color:var(--green);font-weight:500;margin-top:2px"></span></label>
     <label>人数<select id="gu"><option>大人 1 名</option><option selected>大人 2 名</option><option>3 名</option><option>4 名</option><option>ファミリー（2+2）</option></select></label>
     <label>客室<select id="rm"><option>指定なし</option><option>Standard Double</option><option>Superior King</option><option>Superior Twin</option><option>Superior Studio</option><option>Deluxe Double Balcony</option><option>Family Room with Balcony</option></select></label>
     <button type="submit">空室を確認 →</button>
@@ -732,6 +732,8 @@ const sl=[...document.querySelectorAll('.hero .slide')];let s=0;setInterval(()=>
 // dates default
 const d=new Date(),f=x=>x.toISOString().slice(0,10);const ciI=document.getElementById('ci'),coI=document.getElementById('co');
 ciI.value=f(new Date(d.getTime()+7*864e5));coI.value=f(new Date(d.getTime()+10*864e5));ciI.min=f(d);
+function updNights(){const n=Math.round((new Date(coI.value)-new Date(ciI.value))/864e5);document.getElementById('nights').textContent=n>0?(n+'泊'):'';}
+coI.addEventListener('change',updNights);ciI.addEventListener('change',()=>setTimeout(updNights,0));updNights();
 ciI.onchange=()=>{if(coI.value<=ciI.value)coI.value=f(new Date(new Date(ciI.value).getTime()+864e5));coI.min=f(new Date(new Date(ciI.value).getTime()+864e5));setTimeout(()=>{coI.focus();try{coI.showPicker()}catch(_){}},150)};
 // BOOKING: paste the Little Hotelier URL (Setup > Live booking engine URL), e.g. https://book-directonline.com/properties/XXXX . Empty = fall back to LINE.
 const BOOKING_ENGINE_URL='';

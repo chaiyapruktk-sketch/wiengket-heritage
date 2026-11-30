@@ -734,7 +734,7 @@ const d=new Date(),f=x=>x.toISOString().slice(0,10);const ciI=document.getElemen
 ciI.value=f(new Date(d.getTime()+7*864e5));coI.value=f(new Date(d.getTime()+10*864e5));ciI.min=f(d);
 function updNights(){const n=Math.round((new Date(coI.value)-new Date(ciI.value))/864e5);document.getElementById('nights').textContent=n>0?(n+'泊'):'';}
 coI.addEventListener('change',updNights);ciI.addEventListener('change',()=>setTimeout(updNights,0));updNights();
-ciI.onchange=()=>{if(coI.value<=ciI.value)coI.value=f(new Date(new Date(ciI.value).getTime()+864e5));coI.min=f(new Date(new Date(ciI.value).getTime()+864e5));setTimeout(()=>{coI.focus();try{coI.showPicker()}catch(_){}},150)};
+ciI.onchange=()=>{if(coI.value<=ciI.value)coI.value=f(new Date(new Date(ciI.value).getTime()+864e5));coI.min=f(new Date(new Date(ciI.value).getTime()+864e5));};
 // BOOKING: paste the Little Hotelier URL (Setup > Live booking engine URL), e.g. https://book-directonline.com/properties/XXXX . Empty = fall back to LINE.
 const BOOKING_ENGINE_URL='';
 // Little Hotelier: passes dates + guests so the guest lands on live availability.
@@ -764,6 +764,141 @@ setTimeout(()=>document.querySelectorAll('.rv:not(.in)').forEach(el=>el.classLis
 const nav=document.getElementById('nav'),st=document.getElementById('sticky'),pbg=document.getElementById('pbg'),fin=document.getElementById('contact');
 addEventListener('scroll',()=>{const y=scrollY;nav.classList.toggle('solid',y>60);st.classList.toggle('show',y>innerHeight*.9&&innerWidth<900);
   const r=fin.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)pbg.style.transform=`translateY(${(r.top-innerHeight/2)*-.15}px)`;},{passive:true});
+</script>
+<!-- RANGE PICKER (airline-style) -->
+<style>
+.booker #ci,.booker #co{display:none}
+.booker .dsp{font:500 15px var(--sans);color:var(--ink);margin-top:4px;text-transform:none;letter-spacing:0;cursor:pointer;white-space:nowrap}
+.booker label.rp-on{background:#f1ebde}
+.rp-ov{position:fixed;inset:0;z-index:200;background:rgba(30,25,15,.45);display:none;align-items:center;justify-content:center}
+.rp-ov.open{display:flex}
+.rp{background:var(--paper);width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:var(--sans)}
+.rp-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.rp-hd .t{font-weight:500;font-size:15px}
+.rp-hd .sub{font-size:13px;color:var(--muted)}
+.rp-hd .sub b{color:var(--green);font-weight:600}
+.rp-x{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--ink);padding:4px 8px}
+.rp-body{position:relative;padding:12px 20px 20px;overflow:auto}
+.rp-nav{position:absolute;top:14px;border:1px solid var(--line);background:var(--paper);width:34px;height:34px;cursor:pointer;font-size:16px;color:var(--ink)}
+.rp-nav:disabled{opacity:.3;cursor:default}
+.rp-prev{left:20px}.rp-next{right:20px}
+.rp-months{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.rp-m h4{text-align:center;font:600 15px var(--sans);margin:6px 0 12px}
+.rp-g{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px}
+.rp-g .wd{text-align:center;font-size:11px;color:var(--muted);padding-bottom:6px}
+.rp-d{position:relative;height:42px;border:0;background:none;font:400 14px var(--sans);color:var(--ink);cursor:pointer;padding:0}
+.rp-d span{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%}
+.rp-d:hover:not(:disabled) span{outline:1px solid var(--green)}
+.rp-d:disabled{color:#c9bfae;cursor:default}
+.rp-d.in{background:#e3ece6}
+.rp-d.s.band{background:linear-gradient(90deg,transparent 50%,#e3ece6 50%)}
+.rp-d.e.band{background:linear-gradient(90deg,#e3ece6 50%,transparent 50%)}
+.rp-d.s span,.rp-d.e span{background:var(--green);color:#fff;font-weight:600}
+.rp-d.today span{text-decoration:underline}
+.rp-ft{display:none}
+@media(max-width:700px){
+  .rp-ov{align-items:stretch}
+  .rp{width:100%;height:100%}
+  .rp-months{grid-template-columns:1fr;gap:18px}
+  .rp-nav{display:none}
+  .rp-ft{display:block;padding:12px 20px;border-top:1px solid var(--line);font-size:14px;text-align:center;color:var(--muted)}
+  .rp-ft b{color:var(--green)}
+}
+</style>
+<div class="rp-ov" id="rpOv" role="dialog" aria-modal="true" aria-labelledby="rpT">
+  <div class="rp">
+    <div class="rp-hd"><div><div class="t" id="rpT"></div><div class="sub" id="rpSub"></div></div><button type="button" class="rp-x" id="rpX" aria-label="閉じる">&times;</button></div>
+    <div class="rp-body"><button type="button" class="rp-nav rp-prev" id="rpPrev" aria-label="前の月">&#8249;</button><button type="button" class="rp-nav rp-next" id="rpNext" aria-label="次の月">&#8250;</button><div class="rp-months" id="rpM"></div></div>
+    <div class="rp-ft" id="rpFt"></div>
+  </div>
+</div>
+<script>
+(()=>{
+const L='ja-JP',T={selIn:'チェックイン日を選択',selOut:'チェックアウト日を選択',pick:'日付を選択',nights:n=>n+'泊'};
+const ci=document.getElementById('ci'),co=document.getElementById('co');
+const ov=document.getElementById('rpOv'),mEl=document.getElementById('rpM'),tEl=document.getElementById('rpT'),sEl=document.getElementById('rpSub'),fEl=document.getElementById('rpFt');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=new Date();today.setHours(0,0,0,0);
+const nightsTxt=n=>T.nights(n);
+const fmt=new Intl.DateTimeFormat(L,{weekday:'short',day:'numeric',month:'short'});
+const mfmt=new Intl.DateTimeFormat(L,{month:'long',year:'numeric'});
+const wdf=new Intl.DateTimeFormat(L,{weekday:'narrow'});
+let start=null,end=null,picking='in',hover=null,off=0;
+const mob=()=>matchMedia('(max-width:700px)').matches;
+// display spans in the form labels
+function mkD(inp){const s=document.createElement('span');s.className='dsp';inp.after(s);return s}
+const ciD=mkD(ci),coD=mkD(co);
+const ciL=ci.closest('label'),coL=co.closest('label');
+function syncD(){ciD.textContent=ci.value?fmt.format(pd(ci.value)):T.pick;coD.textContent=co.value?fmt.format(pd(co.value)):T.pick}
+syncD();
+function nights(){const e=end||(picking==='out'&&hover&&start&&hover>start?hover:null);return start&&e?Math.round((e-start)/864e5):0}
+function head(){
+  tEl.textContent=picking==='in'?T.selIn:T.selOut;
+  const n=nights();
+  const parts=[start?fmt.format(start):'—',(end?fmt.format(end):(picking==='out'&&hover&&hover>start?fmt.format(hover):'—'))];
+  sEl.innerHTML=parts.join(' → ')+(n?' · <b>'+nightsTxt(n)+'</b>':'');
+  fEl.innerHTML=n?'<b>'+nightsTxt(n)+'</b>':(picking==='in'?T.selIn:T.selOut);
+}
+function month(y,m){
+  const first=new Date(y,m,1),dim=new Date(y,m+1,0).getDate();
+  let h='<div class="rp-m"><h4>'+mfmt.format(first)+'</h4><div class="rp-g">';
+  for(let i=0;i<7;i++)h+='<div class="wd">'+wdf.format(new Date(2024,0,1+i))+'</div>';
+  const lead=(first.getDay()+6)%7;for(let i=0;i<lead;i++)h+='<div></div>';
+  const e=end||(picking==='out'&&hover&&start&&hover>start?hover:null);
+  for(let d=1;d<=dim;d++){
+    const dt=new Date(y,m,d),t=+dt,c=['rp-d'];
+    if(start&&t===+start)c.push('s');
+    if(e&&t===+e)c.push('e');
+    if(start&&e&&t>+start&&t<+e)c.push('in');
+    if(start&&e&&(t===+start||t===+e))c.push('band');
+    if(t===+today)c.push('today');
+    const dis=dt<today||(picking==='out'&&start&&dt<=start&&false);
+    h+='<button type="button" class="'+c.join(' ')+'" data-d="'+iso(dt)+'"'+(dis?' disabled':'')+' aria-label="'+fmt.format(dt)+'"><span>'+d+'</span></button>';
+  }
+  return h+'</div></div>';
+}
+function render(){
+  const n=mob()?12:2,b=mob()?0:off;let h='';
+  for(let i=0;i<n;i++){const d=new Date(today.getFullYear(),today.getMonth()+b+i,1);h+=month(d.getFullYear(),d.getMonth())}
+  mEl.innerHTML=h;document.getElementById('rpPrev').disabled=off<=0;head();
+  ciL.classList.toggle('rp-on',picking==='in');coL.classList.toggle('rp-on',picking==='out');
+}
+function open(which){
+  start=ci.value?pd(ci.value):null;end=co.value?pd(co.value):null;
+  picking=which==='out'&&start?'out':'in';hover=null;
+  const ref=picking==='out'&&end?end:start||today;
+  off=Math.max(0,(ref.getFullYear()-today.getFullYear())*12+ref.getMonth()-today.getMonth()-(picking==='out'?1:0));
+  ov.classList.add('open');document.body.style.overflow='hidden';render();
+  if(mob()){const k=mEl.querySelector('.s')||mEl.querySelector('.today');k&&k.closest('.rp-m').scrollIntoView({block:'start'})}
+  (mEl.querySelector('.s')||mEl.querySelector('button:not(:disabled)')).focus({preventScroll:true});
+}
+function close(){ov.classList.remove('open');document.body.style.overflow='';ciL.classList.remove('rp-on');coL.classList.remove('rp-on')}
+function apply(){
+  ci.value=iso(start);co.value=iso(end);
+  co.min=iso(new Date(+start+864e5));
+  ci.dispatchEvent(new Event('change'));co.value=iso(end);co.dispatchEvent(new Event('change'));
+  syncD();
+}
+mEl.addEventListener('click',e=>{
+  const b=e.target.closest('.rp-d');if(!b||b.disabled)return;const d=pd(b.dataset.d);
+  if(picking==='in'||!start||d<=start){start=d;end=null;picking='out';hover=null;render();return}
+  end=d;render();apply();setTimeout(close,280);
+});
+mEl.addEventListener('mouseover',e=>{
+  if(picking!=='out'||!start)return;const b=e.target.closest('.rp-d');if(!b)return;
+  const d=pd(b.dataset.d);if(hover&&+hover===+d)return;hover=d;
+  mEl.querySelectorAll('.rp-d').forEach(x=>{const t=+pd(x.dataset.d);x.classList.toggle('in',t>+start&&t<+d);x.classList.toggle('e',t===+d&&d>start);x.classList.toggle('band',d>start&&(t===+start||t===+d))});head();
+});
+document.getElementById('rpPrev').onclick=()=>{if(off>0){off--;render()}};
+document.getElementById('rpNext').onclick=()=>{if(off<11){off++;render()}};
+document.getElementById('rpX').onclick=close;
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))close()});
+ciL.addEventListener('click',e=>{e.preventDefault();open('in')});
+coL.addEventListener('click',e=>{e.preventDefault();open('out')});
+[ciL,coL].forEach(l=>{l.tabIndex=0;l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(l===ciL?'in':'out')}})});
+})();
 </script>
 </body>
 </html>

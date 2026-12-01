@@ -969,7 +969,7 @@ function build(boxId,items,cls){
     const te=o.m.getTooltip()&&o.m.getTooltip().getElement();te&&te.classList.toggle('lm-open',on);if(te)te.style.zIndex=on?1000:'';
     if(!on){if(line){map.removeLayer(line);line=null}return}
     const bb=L.latLngBounds(rt(n)||[H,o.p]);
-    if(zoom||!map.getBounds().pad(-0.15).contains(bb)){if(line){map.removeLayer(line);line=null}map.once('moveend',()=>{if(!sel||sel===n)draw(n)});map.flyToBounds(bb,{padding:[50,50],maxZoom:17,duration:.7})}
+    if(zoom||!map.getBounds().pad(-0.15).contains(bb)){if(line){map.removeLayer(line);line=null}map.once('moveend',()=>{if(!sel||sel===n)draw(n)});const w=o.p[1]<H[1];map.flyToBounds(bb,{paddingTopLeft:[w?170:40,60],paddingBottomRight:[w?40:170,40],maxZoom:17,duration:.7})}
     else draw(n);
   }
   function pick(n){if(sel===n){unpick();return}if(sel)hl(sel,false);sel=n;hl(n,true,true)}

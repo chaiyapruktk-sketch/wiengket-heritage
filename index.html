@@ -910,7 +910,7 @@ coL.addEventListener('click',e=>{e.preventDefault();open('out')});
 .lm-hotel{display:flex;flex-direction:column;align-items:center}
 .lm-hotel b{width:20px;height:20px;border-radius:50%;background:var(--green);border:4px solid #fff;box-shadow:0 0 0 3px var(--green),0 2px 8px rgba(0,0,0,.4)}
 .leaflet-tooltip.lm-tip{font:500 12.5px var(--sans);padding:5px 9px;border-radius:3px}
-.leaflet-tooltip.lm-tip small{display:block;color:#7a6f5e;font-weight:400}
+.leaflet-tooltip.lm-tip small{display:block;color:#7a6f5e;font-weight:400}.leaflet-tooltip.lm-lbl{background:rgba(255,255,255,.88);border:0;box-shadow:0 1px 2px rgba(0,0,0,.2);padding:1px 5px;font:500 10.5px var(--sans);color:#3d362d}.leaflet-tooltip.lm-lbl:before{display:none}.leaflet-tooltip.lm-lbl small{display:none}.leaflet-tooltip.lm-lbl.lm-open{background:#fff;padding:5px 9px;font-size:12.5px;box-shadow:0 2px 8px rgba(0,0,0,.3)}.leaflet-tooltip.lm-lbl.lm-open small{display:block}@media(max-width:600px){.leaflet-tooltip.lm-lbl{font-size:9.5px;padding:0 4px}}
 .leaflet-tooltip.lm-home{background:var(--green);color:#fff;border:0;font:600 13px var(--sans);letter-spacing:.04em}
 .leaflet-tooltip.lm-home:before{border-top-color:var(--green)}
 .lm-ring{font:500 11px var(--sans);color:#8a7d63;background:rgba(255,255,255,.8);padding:1px 5px;border-radius:2px;white-space:nowrap}
@@ -944,7 +944,7 @@ function build(boxId,items,cls){
     const name=((el.querySelector('.nm,h3')||{}).textContent||'').replace('↗','').trim();
     const walk=((el.querySelector('.eat-walk')||el.querySelector(':scope>span:last-child')||{}).textContent||'').replace(/\s+/g,' ').trim();
     const m=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="lm-pin '+cls+'" data-pin="'+n+'">'+num+'</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map);
-    m.bindTooltip(name+'<small>'+walk+' · '+T.from+'</small>',{direction:'top',offset:[0,-12],className:'lm-tip'});
+    const short=name.replace(/\s*[（(].*?[)）]\s*/g,'').trim();m.bindTooltip('<span>'+short+'</span><small>'+walk+' · '+T.from+'</small>',{permanent:true,direction:'right',offset:[12,0],className:'lm-tip lm-lbl'});
     m.on('mouseover',()=>hl(n,true));m.on('mouseout',()=>hl(n,false));
     m.on('click',()=>{hl(n,true);el.scrollIntoView({behavior:'smooth',block:'nearest'})});
     mk[n]={m,p};pts.push(p);
@@ -954,7 +954,7 @@ function build(boxId,items,cls){
     const o=mk[n];if(!o)return;
     const pin=box.querySelector('[data-pin="'+n+'"]');pin&&pin.classList.toggle('on',on);
     if(line){map.removeLayer(line);line=null}
-    if(on){line=L.polyline([H,o.p],{color:'#9c6b3c',weight:3,dashArray:'6 6'}).addTo(map);o.m.openTooltip()}else o.m.closeTooltip();
+    const te=o.m.getTooltip()&&o.m.getTooltip().getElement();te&&te.classList.toggle('lm-open',on);if(on){line=L.polyline([H,o.p],{color:'#9c6b3c',weight:3,dashArray:'6 6'}).addTo(map);te&&(te.style.zIndex=1000)}else if(te)te.style.zIndex='';
   }
   items.forEach(el=>{const n=el.dataset.n;el.addEventListener('mouseenter',()=>hl(n,true));el.addEventListener('mouseleave',()=>hl(n,false))});
   // fit to the walkable places (skip far ones like Chinatown)

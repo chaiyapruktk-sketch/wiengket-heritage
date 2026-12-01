@@ -946,7 +946,7 @@ function build(boxId,items,cls){
     const name=((el.querySelector('.nm,h3')||{}).textContent||'').replace('↗','').trim();
     const walk=((el.querySelector('.eat-walk')||el.querySelector(':scope>span:last-child')||{}).textContent||'').replace(/\s+/g,' ').trim();
     const m=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="lm-pin '+cls+'" data-pin="'+n+'">'+num+'</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map);
-    const short=name.replace(/\s*[（(].*?[)）]\s*/g,'').trim();m.bindTooltip('<span>'+short+'</span><small>'+walk+' · '+T.from+'</small>',{permanent:true,direction:'right',offset:[12,0],className:'lm-tip lm-lbl'});
+    const short=name.replace(/\s*[（(].*?[)）]\s*/g,'').trim();m.bindTooltip('<span>'+short+'</span><small>'+walk+' · '+T.from+'</small>',{permanent:true,direction:p[1]<H[1]?'left':'right',offset:[p[1]<H[1]?-12:12,0],className:'lm-tip lm-lbl'});
     m.on('mouseover',()=>hl(n,true));m.on('mouseout',()=>hl(n,false));
     m.on('click',()=>{hl(n,true);el.scrollIntoView({behavior:'smooth',block:'nearest'})});
     mk[n]={m,p};pts.push(p);

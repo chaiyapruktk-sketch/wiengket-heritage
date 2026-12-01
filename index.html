@@ -902,7 +902,7 @@ coL.addEventListener('click',e=>{e.preventDefault();open('out')});
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 .map.lm{background:#eee;aspect-ratio:auto}
-.lmap{width:100%;height:560px}.lmap .leaflet-tile-pane{filter:saturate(.75) sepia(.12)}
+.lmap{width:100%;height:560px}.lmap .leaflet-tile-pane{filter:saturate(.75) sepia(.12)}.map.lm svg{width:auto;height:auto;display:inline}.map.lm .leaflet-attribution-flag{display:none!important}
 @media(max-width:900px){.lmap{height:420px}}
 .lm-pin{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#fff;font:600 12px var(--sans);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .15s}
 .lm-pin.s{background:var(--brown)}.lm-pin.f{background:var(--green)}
@@ -931,7 +931,7 @@ const hav=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*
 function ll(el){const d=el.getAttribute('data-ll');if(d)return d.split(',').map(Number);const a=el.querySelector('a[href*="query="]');const m=a&&a.href.match(/query=([\d.]+),([\d.]+)/);return m?[+m[1],+m[2]]:null}
 function build(boxId,items,cls){
   const box=document.getElementById(boxId);if(!box)return;
-  const map=L.map(box,{scrollWheelZoom:false,zoomControl:true,attributionControl:true,tap:true});
+  const map=L.map(box,{scrollWheelZoom:false,zoomControl:true,attributionControl:true,tap:true});map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   [500,1000].forEach(r=>{L.circle(H,{radius:r,color:'#a08f6a',weight:1,dashArray:'4 6',fill:false,interactive:false}).addTo(map);
     L.marker([H[0]+r/111320,H[1]],{icon:L.divIcon({className:'',html:'<span class="lm-ring">'+(r<1000?r+' m':'1 km')+'</span>',iconSize:null}),interactive:false}).addTo(map)});

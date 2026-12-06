@@ -295,7 +295,7 @@ section{padding:clamp(56px,8vw,110px) 0}
 .final .perks{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;margin:26px 0 38px;font-size:14px}
 .final .perks span:before{content:"✓ ";color:var(--brass)}
 .final .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.final .btn-line{background:#06c755;border-color:#06c755;color:#fff}
+.final .btn-line{background:#06c755;border-color:#06c755;color:#fff}.btn-wa{background:#25d366;border-color:#25d366;color:#fff}
 .final .btn-line:hover{background:#05a948}
 .final .btn-ghost{color:#fff}.final .btn-ghost:hover{background:#fff;color:var(--ink)}
 
@@ -645,9 +645,10 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
     <p class="eyebrow rv">联系 &amp; 预订</p>
     <h2 class="rv d1">预订<br>客房</h2>
     <p class="th rv d2" style="font-size:20px">通过 Booking.com 预订，有疑问可直接联系酒店</p>
-    <div class="perks rv d2"><span>通过 Booking.com 安全预订</span><span>有疑问？LINE 联系我们</span><span>直接联系酒店团队</span><span>客房 1,500 泰铢起</span></div>
+    <div class="perks rv d2"><span>通过 Booking.com 安全预订</span><span>有疑问？WhatsApp 或 LINE 联系我们</span><span>直接联系酒店团队</span><span>客房 1,500 泰铢起</span></div>
     <div class="ctas rv d3">
       <a class="btn btn-line" href="https://line.me/R/ti/p/~0859112977" target="_blank" rel="noopener">LINE · 085 911 2977</a>
+      <a class="btn btn-wa" href="https://wa.me/66859112977" target="_blank" rel="noopener">WhatsApp · +66 85 911 2977</a>
       <a class="btn btn-ghost" href="tel:+66859112977">致电 +66 85 911 2977</a>
       <a class="btn btn-ghost" href="https://www.instagram.com/wiengket_heritage1964" target="_blank" rel="noopener">@wiengket_heritage1964</a>
     </div>
@@ -715,7 +716,7 @@ document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return
 document.addEventListener('click',e=>{const a=e.target.closest('a,button');if(!a)return;
   const h=a.getAttribute('href')||'';
   if(h.startsWith('tel:'))track('call_click');
-  else if(h.includes('line.me')||a.id==='askLine')track('line_click');
+  else if(h.includes('line.me')||a.id==='askLine')track('line_click');if(a.href.includes('wa.me'))track('whatsapp_click');
   else if(a.closest('#bookForm')||h==='#book')track('book_click');});
 document.getElementById('copyAddr').onclick=function(){const el=document.getElementById('thAddr');
   (navigator.clipboard?navigator.clipboard.writeText(el.innerText):Promise.reject()).then(()=>{this.textContent='Copied'}).catch(()=>{const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r)})};

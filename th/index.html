@@ -501,6 +501,7 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
       <button data-f="family">ห้องครอบครัว</button>
     </div>
     <div class="rgrid" id="rgrid"></div>
+    <noscript><a href="rooms/standard-double/">standard-double</a> <a href="rooms/superior-king/">superior-king</a> <a href="rooms/superior-twin/">superior-twin</a> <a href="rooms/superior-studio/">superior-studio</a> <a href="rooms/deluxe-double-balcony/">deluxe-double-balcony</a> <a href="rooms/family-room-balcony/">family-room-balcony</a> </noscript>
   </div>
 </section>
 
@@ -682,11 +683,11 @@ const ROOMS=[
  {n:"Deluxe Double Balcony",b:"เตียงเดี่ยวใหญ่",sz:27,no:"303 · 304",p:2150,tag:"แขกชื่นชอบ",f:["double"],k:"มีระเบียงส่วนตัว ชมเมืองเก่ายามเช้า ห้องที่คู่รักชื่นชอบ",imgs:["deluxe1","deluxe2","deluxe3","balcony2","street","bath2"]},
  {n:"Family Room with Balcony",b:"เตียงใหญ่ 2 เตียง",sz:32,no:"301 · 302",p:2950,tag:"มีระเบียง",f:["family"],k:"เตียงใหญ่สี่เสา 2 เตียง พื้นที่กว้าง พักได้ทั้งครอบครัวหรือกลุ่มเล็ก",imgs:["fam1","fam2","fam3","bath3"]}
 ];
-const g=document.getElementById('rgrid');
+const RS=["standard-double", "superior-king", "superior-twin", "superior-studio", "deluxe-double-balcony", "family-room-balcony"];const g=document.getElementById('rgrid');
 ROOMS.forEach((r,i)=>{
   const el=document.createElement('article');el.className='room rv'+(i%3?' d'+(i%3):'');el.dataset.f=r.f.join(' ');
   el.innerHTML=`<div class="main" data-r="${i}" data-i="0"><img src="../img/${r.imgs[0]}.jpg" alt="${r.n} ${r.b}" loading="lazy"><span class="pill">${r.tag}</span><span class="count">⤢ ${r.imgs.length} รูป</span></div>
-  <div class="body"><h3>${i+1}. ${r.n}</h3><div class="bed">${r.b}</div>
+  <div class="body"><h3><a href="rooms/${RS[i]}/" style="text-decoration:none">${i+1}. ${r.n}</a></h3><div class="bed">${r.b}</div>
   <div class="thumbs">${r.imgs.slice(1,4).map((s,j)=>`<img src="../img/${s}.jpg" data-r="${i}" data-i="${j+1}" alt="${r.n} photo ${j+2}" loading="lazy">`).join('')}</div>
   <div class="specs"><div><small>ขนาด</small><span>${r.sz} m²</span></div><div><small>หมายเลขห้อง</small><span>${r.no}</span></div><div><small>เริ่มต้น / คืน</small><span class="pr">${r.p.toLocaleString("en-US")} บาท</span></div></div>
   <p class="feat">${r.k}</p>

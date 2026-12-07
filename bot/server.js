@@ -6,6 +6,8 @@ const path = require('path');
 
 const MODEL = process.env.MODEL || 'claude-haiku-5-5';
 const ALLOW = (process.env.ALLOW_ORIGIN || 'https://wiengketheritage.com,https://www.wiengketheritage.com').split(',');
+const CARDS = JSON.parse(fs.readFileSync(path.join(__dirname, 'cards.json'), 'utf8'));
+const HOTEL_LL = '13.755922,100.498122';
 const BOOKING = 'https://www.booking.com/hotel/th/wiengket-heritage-1964.html';
 
 // ---- knowledge: hand-written facts + text pulled from the live site's English page
@@ -45,6 +47,12 @@ Website text for reference (food spots, sights, walking times, story):
 Thai version of the website (use these exact Thai names for shops and places when replying in Thai):
 """${siteText('th/index.html', 14000)}"""
 
+Card lists (index=title) per language — use with show_cards / walking_route:
+EN:
+${cardIndex('en')}
+TH:
+${cardIndex('th')}
+
 How to answer:
 - When replying in Thai use the polite female particle ค่ะ/คะ. Reply in the guest's language (Thai, English, Japanese, Chinese...). Keep it short and warm: 1–4 sentences (max ~80 words), plain chat text. No markdown: no **bold**, no headings, no bullet symbols.
 - Availability: when a guest asks if rooms are free, prices for dates, or wants to book, get check-in, check-out and number of adults/children if missing. Then call check_availability, then booking_link. Tell them plainly which room types are free for the whole stay (e.g. "วันที่ 16–18 ม.ค. ว่าง: Deluxe Double Balcony 1 ห้อง, Family Room 2 ห้อง"), suggest a room that fits their group, and give the Booking.com link to see prices and book. If no rooms are free, say so and suggest other dates or contacting staff. If check_availability returns an error, just give the Booking.com link positively without apologising.
@@ -52,9 +60,19 @@ How to answer:
 - Today's date is ${'${TODAY}'}; interpret "tomorrow", "this weekend", etc. from it.
 - For food spots, sights and walking times use only the names, dishes and times written in the website text; do not add descriptions that are not there.
 - Never invent facts, prices, policies or availability. If unsure, or the guest asks for something special (airport pickup, early check-in, luggage, complaints, refunds), offer LINE/WhatsApp/phone to reach staff.
+- Use show_cards for room options, food or sights, and walking_route for sightseeing plans. Use the guest's language for lang. Keep the text short because cards carry the details.
+- For getting here (airport, taxi, MRT) answer from the Getting here text on the website.
 - Never ask for or accept card numbers or payment details.`;
 
 const TOOLS = [{
+  name: 'show_cards',
+  description: 'Show the guest swipeable picture cards. type: rooms (room types), food (restaurants & street food nearby), sights (attractions nearby with walking time). Use whenever the guest asks for room options, where to eat, or what to see. Pick the items that fit (indexes from the lists in the system prompt), max 10.',
+  input_schema: { type: 'object', properties: { type: { type: 'string', enum: ['rooms', 'food', 'sights'] }, lang: { type: 'string', enum: ['en', 'th', 'ja', 'zh'] }, items: { type: 'array', items: { type: 'integer' }, description: '0-based indexes; omit for the first 8' } }, required: ['type', 'lang'] }
+}, {
+  name: 'walking_route',
+  description: 'Make a Google Maps walking route starting at the hotel through chosen sights (indexes from the sights list, in visiting order, 2-8 stops). Use when the guest asks for a sightseeing route / day plan / walking tour.',
+  input_schema: { type: 'object', properties: { lang: { type: 'string', enum: ['en', 'th', 'ja', 'zh'] }, stops: { type: 'array', items: { type: 'integer' } }, title: { type: 'string' } }, required: ['lang', 'stops'] }
+}, {
   name: 'check_availability',
   description: 'Check how many rooms of each type are free for the guest\'s dates (live data from the hotel system). Call this before booking_link whenever the guest gives dates.',
   input_schema: { type: 'object', properties: { checkin: { type: 'string', description: 'YYYY-MM-DD' }, checkout: { type: 'string', description: 'YYYY-MM-DD' }, adults: { type: 'integer' }, children: { type: 'integer' } }, required: ['checkin', 'checkout'] }
@@ -112,11 +130,37 @@ async function checkAvailability({ checkin, checkout, adults = 2, children = 0 }
   } catch (e) { console.error('quotes', e.message); return { error: 'Availability check failed; give the Booking.com link.' }; }
 }
 
-async function claude(messages) {
+async function runTool(c, cards) {
+  if (c.name === 'check_availability') return checkAvailability(c.input);
+  if (c.name === 'booking_link') { const r = bookingLink(c.input); if (r.url) cards.push({ title: 'Booking.com', subtitle: `${c.input.checkin} → ${c.input.checkout} · ${r.nights} night(s)`, image: 'https://wiengketheritage.com/img/facade.jpg', url: r.url, book: true }); return r; }
+  if (c.name === 'show_cards') { const x = pickCards(c.input); cards.push(...x); return { shown: x.map(k => k.title), note: 'Cards are displayed to the guest; reply with one short sentence, do not list them again.' }; }
+  if (c.name === 'walking_route') { const r = routeCard(c.input); if (r) cards.push(r); return r ? { shown: r.subtitle, url: r.url, note: 'Route card shown; briefly describe the walk order and rough total time from the sights walking times.' } : { error: 'no stops' }; }
+  return { error: 'unknown tool' };
+}
+function pickCards({ type, lang = 'en', items }) {
+  const L = CARDS[lang] || CARDS.en, list = L[type] || [];
+  const idx = (Array.isArray(items) && items.length ? items : list.map((_, i) => i).slice(0, 8)).filter(i => list[i]).slice(0, 10);
+  return idx.map(i => list[i]);
+}
+function routeCard({ lang = 'en', stops = [], title }) {
+  const L = CARDS[lang] || CARDS.en;
+  const pts = stops.map(i => L.sights[i]).filter(Boolean).slice(0, 8);
+  if (pts.length < 1) return null;
+  const ll = p => ((p.url || '').match(/query=([-\d.]+,[-\d.]+)/) || [])[1] || encodeURIComponent(p.title + ' Bangkok');
+  const way = pts.slice(0, -1).map(ll).join('|');
+  const url = `https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=${HOTEL_LL}&destination=${ll(pts[pts.length - 1])}${way ? '&waypoints=' + encodeURIComponent(way) : ''}`;
+  return { title: (title || 'Walking route').slice(0, 80), subtitle: ('Wiengket Heritage → ' + pts.map(p => p.title).join(' → ')).slice(0, 80), image: pts[0].image, url, route: true };
+}
+function cardIndex(lang) {
+  const L = CARDS[lang] || CARDS.en;
+  return ['rooms', 'food', 'sights'].map(t => t + ': ' + L[t].map((c, i) => `${i}=${c.title}`).join('; ')).join('\n');
+}
+
+async function claude(messages, cards = []) {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
   const sys = SYSTEM.replace('${TODAY}', today);
   let msgs = messages.slice(-20);
-  for (let step = 0; step < 4; step++) {
+  for (let step = 0; step < 5; step++) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -126,7 +170,7 @@ async function claude(messages) {
     if (!r.ok) throw new Error(JSON.stringify(j).slice(0, 300));
     if (j.stop_reason !== 'tool_use') return j.content.filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
     msgs = [...msgs, { role: 'assistant', content: j.content },
-      { role: 'user', content: await Promise.all(j.content.filter(c => c.type === 'tool_use').map(async c => ({ type: 'tool_result', tool_use_id: c.id, content: JSON.stringify(c.name === 'check_availability' ? await checkAvailability(c.input) : bookingLink(c.input)) }))) }];
+      { role: 'user', content: await Promise.all(j.content.filter(c => c.type === 'tool_use').map(async c => ({ type: 'tool_result', tool_use_id: c.id, content: JSON.stringify(await runTool(c, cards)) }))) }];
   }
   return 'Please contact us on LINE or WhatsApp (+66 85 911 2977) and our staff will help you.';
 }
@@ -145,10 +189,22 @@ async function fbHandle(ev) {
   const psid = ev.sender && ev.sender.id, text = ev.message && !ev.message.is_echo && ev.message.text;
   if (!psid || !text) return;
   const h = fbHist.get(psid) || []; h.push({ role: 'user', content: text });
-  let reply;
-  try { reply = await claude(h); } catch (e) { console.error(e); reply = 'Sorry, please message us on LINE or WhatsApp: +66 85 911 2977'; }
+  let reply; const cards = [];
+  try { reply = await claude(h, cards); } catch (e) { console.error(e); reply = 'Sorry, please message us on LINE or WhatsApp: +66 85 911 2977'; }
   h.push({ role: 'assistant', content: reply }); fbHist.set(psid, h.slice(-16));
   await fbSend(psid, reply);
+  if (cards.length) await fbCards(psid, cards);
+}
+async function fbCards(psid, cards) {
+  const elements = cards.slice(0, 10).map(c => ({
+    title: (c.title || '').slice(0, 80), subtitle: (c.subtitle || '').slice(0, 80),
+    ...(c.image ? { image_url: c.image } : {}),
+    ...(c.url ? { default_action: { type: 'web_url', url: c.url }, buttons: [{ type: 'web_url', url: c.url, title: c.book ? 'Book on Booking.com' : c.route ? 'Open route' : (c.fits ? 'See room' : 'Open map') }] } : {})
+  }));
+  await fetch(`https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(process.env.FB_PAGE_TOKEN || '')}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ recipient: { id: psid }, messaging_type: 'RESPONSE', message: { attachment: { type: 'template', payload: { template_type: 'generic', elements } } } })
+  });
 }
 
 // ---- simple per-IP rate limit for the web widget
@@ -172,8 +228,9 @@ http.createServer(async (req, res) => {
       const clean = (Array.isArray(messages) ? messages : []).filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
         .map(m => ({ role: m.role, content: m.content.slice(0, 1500) }));
       if (!clean.length || clean[clean.length - 1].role !== 'user') { res.statusCode = 400; return res.end('{}'); }
-      const reply = await claude(clean);
-      res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ reply }));
+      const cards = [];
+      const reply = await claude(clean, cards);
+      res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ reply, cards: cards.slice(0, 10) }));
     }
     if (url.pathname === '/webhook' && req.method === 'GET') {
       if (url.searchParams.get('hub.verify_token') === process.env.FB_VERIFY_TOKEN) return res.end(url.searchParams.get('hub.challenge') || '');

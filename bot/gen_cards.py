@@ -29,3 +29,5 @@ for lang,d in [('en',''),('th','th/'),('ja','ja/'),('zh','zh/')]:
 json.dump(out,open(B+'bot/cards.json','w'),ensure_ascii=False)
 for l in out: print(l,len(out[l]['rooms']),len(out[l]['food']),len(out[l]['sights']))
 print(json.dumps(out['th']['sights'][0],ensure_ascii=False)[:400]); print(json.dumps(out['th']['food'][7],ensure_ascii=False)[:300])
+
+# NOTE: transport_cards are added separately (see git history c74 'transport cards'); re-add after regenerating.

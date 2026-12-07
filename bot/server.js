@@ -61,13 +61,13 @@ How to answer:
 - For food spots, sights and walking times use only the names, dishes and times written in the website text; do not add descriptions that are not there.
 - Never invent facts, prices, policies or availability. If unsure, or the guest asks for something special (airport pickup, early check-in, luggage, complaints, refunds), offer LINE/WhatsApp/phone to reach staff.
 - Use show_cards for room options, food or sights, and walking_route for sightseeing plans. Use the guest's language for lang. Keep the text short because cards carry the details, but always write at least one sentence with a recommendation that fits the guest (e.g. 4 people → Family Room with Balcony, 2 double beds).
-- For getting here (airport, taxi, MRT) answer from the Getting here text on the website.
+- For getting here (airport, taxi, MRT): ask which airport if unknown, then show_cards type transport_cards with the matching items and add one short tip.
 - Never ask for or accept card numbers or payment details.`;
 
 const TOOLS = [{
   name: 'show_cards',
-  description: 'Show the guest swipeable picture cards. type: rooms (room types), food (restaurants & street food nearby), sights (attractions nearby with walking time). Use whenever the guest asks for room options, where to eat, or what to see. Pick the items that fit (indexes from the lists in the system prompt), max 10.',
-  input_schema: { type: 'object', properties: { type: { type: 'string', enum: ['rooms', 'food', 'sights'] }, lang: { type: 'string', enum: ['en', 'th', 'ja', 'zh'] }, items: { type: 'array', items: { type: 'integer' }, description: '0-based indexes; omit for the first 8' } }, required: ['type', 'lang'] }
+  description: 'Show the guest swipeable picture cards. type: rooms (room types), food (restaurants & street food nearby), sights (attractions nearby with walking time), transport_cards (how to get to the hotel from BKK/DMK airports and MRT, each opens Google Maps directions; use for any getting-here question, items 0-2 = Suvarnabhumi, 3-4 = Don Mueang, 5 = MRT). Use whenever the guest asks for room options, where to eat, or what to see. Pick the items that fit (indexes from the lists in the system prompt), max 10.',
+  input_schema: { type: 'object', properties: { type: { type: 'string', enum: ['rooms', 'food', 'sights', 'transport_cards'] }, lang: { type: 'string', enum: ['en', 'th', 'ja', 'zh'] }, items: { type: 'array', items: { type: 'integer' }, description: '0-based indexes; omit for the first 8' } }, required: ['type', 'lang'] }
 }, {
   name: 'walking_route',
   description: 'Make a Google Maps walking route starting at the hotel through chosen sights (indexes from the sights list, in visiting order, 2-8 stops). Use when the guest asks for a sightseeing route / day plan / walking tour.',
@@ -134,7 +134,7 @@ async function runTool(c, cards) {
   if (c.name === 'check_availability') return checkAvailability(c.input);
   if (c.name === 'booking_link') { const r = bookingLink(c.input); if (r.url) cards.push({ title: 'Booking.com', subtitle: `${c.input.checkin} → ${c.input.checkout} · ${r.nights} night(s)`, image: 'https://wiengketheritage.com/img/facade.jpg', url: r.url, book: true }); return r; }
   if (c.name === 'show_cards') { const x = pickCards(c.input); cards.push(...x); return { shown: x.map(k => k.title), note: 'Cards are displayed to the guest; reply with one short sentence, do not list them again.' }; }
-  if (c.name === 'walking_route') { const r = routeCard(c.input); if (r) cards.push(r); return r ? { shown: r.subtitle, url: r.url, note: 'Route card shown; briefly describe the walk order and rough total time from the sights walking times.' } : { error: 'no stops' }; }
+  if (c.name === 'walking_route') { const L = CARDS[c.input.lang] || CARDS.en; (c.input.stops || []).map(i => L.sights[i]).filter(Boolean).slice(0, 8).forEach((p, k) => cards.push({ ...p, title: `${k + 1}. ${p.title}` })); const r = routeCard(c.input); if (r) cards.push(r); return r ? { shown: r.subtitle, url: r.url, note: 'Route card shown; briefly describe the walk order and rough total time from the sights walking times.' } : { error: 'no stops' }; }
   return { error: 'unknown tool' };
 }
 function pickCards({ type, lang = 'en', items }) {
@@ -149,7 +149,7 @@ function routeCard({ lang = 'en', stops = [], title }) {
   const ll = p => ((p.url || '').match(/query=([-\d.]+,[-\d.]+)/) || [])[1] || encodeURIComponent(p.title + ' Bangkok');
   const way = pts.slice(0, -1).map(ll).join('|');
   const url = `https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=${HOTEL_LL}&destination=${ll(pts[pts.length - 1])}${way ? '&waypoints=' + encodeURIComponent(way) : ''}`;
-  return { title: (title || 'Walking route').slice(0, 80), subtitle: ('Wiengket Heritage → ' + pts.map(p => p.title).join(' → ')).slice(0, 80), image: pts[0].image, url, route: true };
+  return { title: ('🗺 ' + (title || 'Walking route')).slice(0, 80), subtitle: ('Wiengket Heritage → ' + pts.map(p => p.title).join(' → ')).slice(0, 80), image: pts[0].image, url, route: true };
 }
 function cardIndex(lang) {
   const L = CARDS[lang] || CARDS.en;

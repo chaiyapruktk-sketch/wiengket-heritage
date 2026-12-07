@@ -60,7 +60,7 @@ How to answer:
 - Today's date is ${'${TODAY}'}; interpret "tomorrow", "this weekend", etc. from it.
 - For food spots, sights and walking times use only the names, dishes and times written in the website text; do not add descriptions that are not there.
 - Never invent facts, prices, policies or availability. If unsure, or the guest asks for something special (airport pickup, early check-in, luggage, complaints, refunds), offer LINE/WhatsApp/phone to reach staff.
-- Use show_cards for room options, food or sights, and walking_route for sightseeing plans. Use the guest's language for lang. Keep the text short because cards carry the details.
+- Use show_cards for room options, food or sights, and walking_route for sightseeing plans. Use the guest's language for lang. Keep the text short because cards carry the details, but always write at least one sentence with a recommendation that fits the guest (e.g. 4 people → Family Room with Balcony, 2 double beds).
 - For getting here (airport, taxi, MRT) answer from the Getting here text on the website.
 - Never ask for or accept card numbers or payment details.`;
 
@@ -192,7 +192,7 @@ async function fbHandle(ev) {
   let reply; const cards = [];
   try { reply = await claude(h, cards); } catch (e) { console.error(e); reply = 'Sorry, please message us on LINE or WhatsApp: +66 85 911 2977'; }
   h.push({ role: 'assistant', content: reply }); fbHist.set(psid, h.slice(-16));
-  await fbSend(psid, reply);
+  if (reply) await fbSend(psid, reply);
   if (cards.length) await fbCards(psid, cards);
 }
 async function fbCards(psid, cards) {

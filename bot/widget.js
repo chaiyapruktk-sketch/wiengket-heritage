@@ -24,5 +24,5 @@ btn.onclick=function(){box.classList.toggle('open');if(box.classList.contains('o
 box.querySelector('header button').onclick=function(){box.classList.remove('open')};
 log.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.href.indexOf('booking.com')>-1&&window.gtag)gtag('event','book_click',{method:'chatbot'})});
 box.querySelector('form').onsubmit=function(e){e.preventDefault();var t=inp.value.trim();if(!t)return;inp.value='';add(t,'u');hist.push({role:'user',content:t});
-var w=add('…','b');fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:hist.slice(-16)})}).then(function(r){return r.json()}).then(function(j){w.remove();var r=j.reply||'…';hist.push({role:'assistant',content:r});add(r,'b');if(j.cards&&j.cards.length)addCards(j.cards)}).catch(function(){w.remove();add('Sorry, please contact us on LINE/WhatsApp +66 85 911 2977','b');hist.pop()})};
+var w=add('…','b');fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:hist.slice(-16)})}).then(function(r){return r.json()}).then(function(j){w.remove();var r=j.reply||'…';hist.push({role:'assistant',content:r});if(j.reply)add(r,'b');if(j.cards&&j.cards.length)addCards(j.cards)}).catch(function(){w.remove();add('Sorry, please contact us on LINE/WhatsApp +66 85 911 2977','b');hist.pop()})};
 })();

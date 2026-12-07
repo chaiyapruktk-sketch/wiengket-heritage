@@ -61,13 +61,16 @@ How to answer:
 - For food spots, sights and walking times use only the names, dishes and times written in the website text; do not add descriptions that are not there.
 - Never invent facts, prices, policies or availability. If unsure, or the guest asks for something special (airport pickup, early check-in, luggage, complaints, refunds), offer LINE/WhatsApp/phone to reach staff.
 - Use show_cards for room options, food or sights, and walking_route for sightseeing plans. Use the guest's language for lang. Keep the text short because cards carry the details, but always write at least one sentence with a recommendation that fits the guest (e.g. 4 people → Family Room with Balcony, 2 double beds).
-- For getting here (airport, taxi, MRT): ask which airport if unknown, then show_cards type transport_cards with the matching items and add one short tip.
+- Getting here: if the airport is known show only its cards; otherwise show ALL transport_cards at once (do not ask first) and add one short tip.
+- Hotel facts (Wi-Fi, breakfast, check-in, deposit, children, lift, rules, contact): answer in one sentence AND show_cards hotel_info with the matching item(s).
+- Convenience stores, supermarkets, markets, malls, shopping: show_cards shops (nearest first).
+- Always pair a short answer with cards whenever a card type fits; text-only replies are for things no card covers.
 - Never ask for or accept card numbers or payment details.`;
 
 const TOOLS = [{
   name: 'show_cards',
-  description: 'Show the guest swipeable picture cards. type: rooms (room types), food (restaurants & street food nearby), sights (attractions nearby with walking time), transport_cards (how to get to the hotel from BKK/DMK airports and MRT, each opens Google Maps directions; use for any getting-here question, items 0-2 = Suvarnabhumi, 3-4 = Don Mueang, 5 = MRT). Use whenever the guest asks for room options, where to eat, or what to see. Pick the items that fit (indexes from the lists in the system prompt), max 10.',
-  input_schema: { type: 'object', properties: { type: { type: 'string', enum: ['rooms', 'food', 'sights', 'transport_cards'] }, lang: { type: 'string', enum: ['en', 'th', 'ja', 'zh'] }, items: { type: 'array', items: { type: 'integer' }, description: '0-based indexes; omit for the first 8' } }, required: ['type', 'lang'] }
+  description: 'Show the guest swipeable picture cards. type: rooms (room types), food (restaurants & street food nearby), sights (attractions nearby with walking time), transport_cards (how to get to the hotel from BKK/DMK airports and MRT, each opens Google Maps directions; use for any getting-here question, items 0-2 = Suvarnabhumi (bus S1, taxi, Airport Rail Link), 3-4 = Don Mueang (bus A4, taxi), 5 = MRT Sam Yot, 6 = city bus, 7 = taxi in the city), shops (7-Eleven, Big C mini, Bang Lamphu Market, Old Siam Plaza, ICONSIAM, MBK, centralwOrld with walking time/hours), hotel_info (check-in/out, Wi-Fi & room amenities, breakfast/refreshment corner, housekeeping & water, children/extra bed, stairs/no lift/house rules, contact staff). Use whenever the guest asks for room options, where to eat, or what to see. Pick the items that fit (indexes from the lists in the system prompt), max 10.',
+  input_schema: { type: 'object', properties: { type: { type: 'string', enum: ['rooms', 'food', 'sights', 'transport_cards', 'shops', 'hotel_info'] }, lang: { type: 'string', enum: ['en', 'th', 'ja', 'zh'] }, items: { type: 'array', items: { type: 'integer' }, description: '0-based indexes; omit for the first 8' } }, required: ['type', 'lang'] }
 }, {
   name: 'walking_route',
   description: 'Make a Google Maps walking route starting at the hotel through chosen sights (indexes from the sights list, in visiting order, 2-8 stops). Use when the guest asks for a sightseeing route / day plan / walking tour.',
@@ -186,7 +189,7 @@ async function fbSend(psid, text) {
   }
 }
 async function fbHandle(ev) {
-  const psid = ev.sender && ev.sender.id, text = ev.message && !ev.message.is_echo && ev.message.text;
+  const psid = ev.sender && ev.sender.id, text = (ev.message && !ev.message.is_echo && ((ev.message.quick_reply && ev.message.quick_reply.payload) || ev.message.text)) || (ev.postback && (ev.postback.payload || ev.postback.title));
   if (!psid || !text) return;
   const h = fbHist.get(psid) || []; h.push({ role: 'user', content: text });
   let reply; const cards = [];
@@ -194,8 +197,19 @@ async function fbHandle(ev) {
   h.push({ role: 'assistant', content: reply }); fbHist.set(psid, h.slice(-16));
   if (reply) await fbSend(psid, reply);
   if (cards.length) await fbCards(psid, cards);
+  await fbQuick(psid, /[\u0E00-\u0E7F]/.test(text) ? 'th' : 'en');
+}
+async function fbQuick(psid, lang) {
+  const Q = lang === 'th'
+    ? [['🛏 ห้องพัก', 'มีห้องแบบไหนบ้าง'], ['🍜 ร้านอาหาร', 'แนะนำร้านอาหารใกล้ๆ'], ['🗺 เที่ยวใกล้ๆ', 'แนะนำเส้นทางเที่ยวครึ่งวัน'], ['✈️ เดินทางมา', 'เดินทางมาโรงแรมยังไง'], ['🏪 ร้านสะดวกซื้อ/ห้าง', 'เซเว่นกับห้างใกล้ๆ'], ['ℹ️ ข้อมูลโรงแรม', 'ข้อมูลโรงแรม เช็กอิน wifi อาหารเช้า'], ['📅 เช็กห้อง/จอง', 'อยากจองห้อง']]
+    : [['🛏 Rooms', 'What rooms do you have?'], ['🍜 Food', 'Recommend food nearby'], ['🗺 Sights', 'Half-day walking route'], ['✈️ Getting here', 'How do I get to the hotel?'], ['🏪 Shops & malls', '7-Eleven and malls nearby'], ['ℹ️ Hotel info', 'Hotel info: check-in, Wi-Fi, breakfast'], ['📅 Book', 'I want to book a room']];
+  await fetch(`https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(process.env.FB_PAGE_TOKEN || '')}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ recipient: { id: psid }, messaging_type: 'RESPONSE', message: { text: lang === 'th' ? 'เลือกหัวข้อได้เลยค่ะ 👇' : 'Pick a topic 👇', quick_replies: Q.map(([t, p]) => ({ content_type: 'text', title: t.slice(0, 20), payload: p })) } })
+  }).catch(() => {});
 }
 async function fbCards(psid, cards) {
+  cards = cards.map(c => c.image ? c : { ...c, image: 'https://wiengketheritage.com/img/street.jpg' });
   const elements = cards.slice(0, 10).map(c => ({
     title: (c.title || '').slice(0, 80), subtitle: (c.subtitle || '').slice(0, 80),
     ...(c.image ? { image_url: c.image } : {}),

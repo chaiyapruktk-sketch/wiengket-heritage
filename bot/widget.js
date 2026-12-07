@@ -17,7 +17,7 @@ var box=document.createElement('div');box.id='wkb';box.innerHTML='<header><span>
 document.body.appendChild(btn);document.body.appendChild(box);
 var log=box.querySelector('.log'),inp=box.querySelector('input'),hist=[];
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function add(t,who){var d=document.createElement('div');d.className='m '+who;d.innerHTML=esc(t).replace(/https?:\/\/[^\s<)]+/g,function(u){return'<a href="'+u+'" target="_blank" rel="noopener">'+(u.indexOf('booking.com')>-1?'Booking.com ↗':u)+'</a>'});log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function add(t,who){var d=document.createElement('div');d.className='m '+who;d.innerHTML=esc(t.replace(/\*\*/g,'')).replace(/https?:\/\/[^\s<)]+/g,function(u){return'<a href="'+u+'" target="_blank" rel="noopener">'+(u.indexOf('booking.com')>-1?'Booking.com ↗':u)+'</a>'});log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 add(T[1],'b');
 btn.onclick=function(){box.classList.toggle('open');if(box.classList.contains('open'))inp.focus();if(window.gtag)gtag('event','chat_open')};
 box.querySelector('header button').onclick=function(){box.classList.remove('open')};

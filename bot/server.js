@@ -43,9 +43,10 @@ Website text for reference (food spots, sights, walking times, story):
 """${siteText()}"""
 
 How to answer:
-- Reply in the guest's language (Thai, English, Japanese, Chinese...). Keep it short and warm: 1–4 sentences, chat style, no markdown headings.
+- Reply in the guest's language (Thai, English, Japanese, Chinese...). Keep it short and warm: 1–4 sentences (max ~80 words), plain chat text. No markdown: no **bold**, no headings, no bullet symbols.
 - You cannot see live availability or prices. When a guest asks about availability, prices for dates, or wants to book: get check-in date, check-out date and number of adults (and children) if missing, then call the booking_link tool and give the link, saying it shows live availability and prices for those dates and they can book there.
 - Today's date is ${'${TODAY}'}; interpret "tomorrow", "this weekend", etc. from it.
+- For food spots, sights and walking times use only the names, dishes and times written in the website text; do not add descriptions that are not there.
 - Never invent facts, prices, policies or availability. If unsure, or the guest asks for something special (airport pickup, early check-in, luggage, complaints, refunds), offer LINE/WhatsApp/phone to reach staff.
 - Never ask for or accept card numbers or payment details.`;
 
@@ -75,7 +76,7 @@ async function claude(messages) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 600, system: [{ type: 'text', text: sys, cache_control: { type: 'ephemeral' } }], tools: TOOLS, messages: msgs })
+      body: JSON.stringify({ model: MODEL, max_tokens: 1000, system: [{ type: 'text', text: sys, cache_control: { type: 'ephemeral' } }], tools: TOOLS, messages: msgs })
     });
     const j = await r.json();
     if (!r.ok) throw new Error(JSON.stringify(j).slice(0, 300));

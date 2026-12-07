@@ -57,7 +57,7 @@ How to answer:
 const TOOLS = [{
   name: 'check_availability',
   description: 'Check how many rooms of each type are free for the guest\'s dates (live data from the hotel system). Call this before booking_link whenever the guest gives dates.',
-  input_schema: { type: 'object', properties: { checkin: { type: 'string', description: 'YYYY-MM-DD' }, checkout: { type: 'string', description: 'YYYY-MM-DD' } }, required: ['checkin', 'checkout'] }
+  input_schema: { type: 'object', properties: { checkin: { type: 'string', description: 'YYYY-MM-DD' }, checkout: { type: 'string', description: 'YYYY-MM-DD' }, adults: { type: 'integer' }, children: { type: 'integer' } }, required: ['checkin', 'checkout'] }
 }, {
   name: 'booking_link',
   description: 'Build a Booking.com link for Wiengket Heritage 1964 with the guest\'s dates so they see live availability and prices.',
@@ -76,31 +76,40 @@ function bookingLink({ checkin, checkout, adults = 2, children = 0, lang = 'en-g
   return { url: `${BOOKING}?${p}#availability`, nights };
 }
 
-// Little Hotelier Rates API (public property feed). Env: LH_CHANNEL_CODE, LH_REGION (apac|emea)
-async function checkAvailability({ checkin, checkout }) {
-  const code = process.env.LH_CHANNEL_CODE;
-  if (!code) return { error: 'Live availability not connected; give the Booking.com link.' };
+// SiteMinder / Little Hotelier Direct Booking API. Env: LH_API_KEY, LH_PROPERTY_ID
+const SM = 'https://directbooking.siteminder.com/public-api/api';
+let roomNames = null;
+async function smGet(p) {
+  const r = await fetch(SM + p, { headers: { 'x-sm-api-key': process.env.LH_API_KEY }, signal: AbortSignal.timeout(10000) });
+  const t = await r.text();
+  if (!r.ok) throw new Error(r.status + ' ' + t.slice(0, 200));
+  return JSON.parse(t);
+}
+async function loadRoomNames(pid) {
+  if (roomNames) return roomNames;
+  const m = {};
+  try {
+    const j = await smGet(`/properties/${pid}/room-types?limit=50`);
+    for (const rt of (Array.isArray(j) ? j : j.data || j.items || j.roomTypes || [])) m[rt.uuid || rt.id || rt.roomTypeUuid] = rt.name || rt.title;
+  } catch (e) { console.error('room-types', e.message); }
+  return (roomNames = m);
+}
+async function checkAvailability({ checkin, checkout, adults = 2, children = 0 }) {
+  const pid = process.env.LH_PROPERTY_ID;
+  if (!process.env.LH_API_KEY || !pid) return { error: 'Live availability not connected; give the Booking.com link.' };
   const ok = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
   if (!ok(checkin) || !ok(checkout) || checkout <= checkin) return { error: 'Invalid dates.' };
-  const last = new Date(Date.parse(checkout) - 864e5).toISOString().slice(0, 10);
-  const u = `https://${process.env.LH_REGION || 'apac'}.littlehotelier.com/api/v1/properties/${encodeURIComponent(code)}/rates.json?start_date=${checkin}&end_date=${last}`;
   try {
-    const r = await fetch(u, { signal: AbortSignal.timeout(10000) });
-    if (!r.ok) return { error: 'Availability service unavailable (' + r.status + '); give the Booking.com link.' };
-    const j = await r.json();
-    const props = Array.isArray(j) ? j : (j.properties || [j]);
+    const names = await loadRoomNames(pid);
+    const q = await smGet(`/properties/${pid}/quotes?checkIn=${checkin}&checkOut=${checkout}&adults=${adults}&children=${children}`);
     const rooms = {};
-    for (const p of props) for (const rp of (p.rate_plans || p['rate-plans'] || [])) {
-      const dates = (rp.rate_plan_dates || rp['rate-plan-dates'] || []).filter(d => d.date >= checkin && d.date < checkout);
-      if (!dates.length) continue;
-      const free = Math.min(...dates.map(d => (d.stop_online_sell || d['stop-online-sell']) ? 0 : Number(d.available) || 0));
-      const minStay = Math.max(...dates.map(d => Number(d.min_stay || d['min-stay']) || 1));
-      const name = rp.name || rp.id;
-      rooms[name] = Math.max(rooms[name] || 0, free);
-      if (minStay > 1) rooms[name + ' (min stay)'] = minStay;
+    for (const x of (Array.isArray(q) ? q : q.data || [])) {
+      const n = names[x.roomTypeUuid] || x.roomTypeUuid;
+      rooms[n] = Math.max(rooms[n] || 0, Number(x.availability) || 0);
     }
-    return { checkin, checkout, rooms_free_for_whole_stay: rooms, note: 'Counts only; prices are shown on Booking.com.' };
-  } catch (e) { return { error: 'Availability check failed; give the Booking.com link.' }; }
+    return { checkin, checkout, adults, children, rooms_free_for_whole_stay: rooms,
+      note: Object.keys(rooms).length ? 'Counts only; prices are shown on Booking.com.' : 'No room fits these dates/guests (sold out or not bookable). Suggest other dates or staff.' };
+  } catch (e) { console.error('quotes', e.message); return { error: 'Availability check failed; give the Booking.com link.' }; }
 }
 
 async function claude(messages) {
@@ -155,6 +164,7 @@ http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return res.end();
   try {
     if (url.pathname === '/health') return res.end('ok');
+    if (url.pathname === '/avail-test') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify(await checkAvailability({ checkin: url.searchParams.get('in'), checkout: url.searchParams.get('out'), adults: +url.searchParams.get('a') || 2 }))); }
     if (url.pathname === '/chat' && req.method === 'POST') {
       const ip = (req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket.remoteAddress;
       if (limited(ip)) { res.statusCode = 429; return res.end(JSON.stringify({ reply: 'Too many messages, please wait a minute.' })); }

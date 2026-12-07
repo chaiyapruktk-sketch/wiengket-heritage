@@ -107,8 +107,8 @@ async function checkAvailability({ checkin, checkout, adults = 2, children = 0 }
       const n = names[x.roomTypeUuid] || x.roomTypeUuid;
       rooms[n] = Math.max(rooms[n] || 0, Number(x.availability) || 0);
     }
-    return { checkin, checkout, adults, children, rooms_free_for_whole_stay: rooms,
-      note: Object.keys(rooms).length ? 'Counts only; prices are shown on Booking.com.' : 'No room fits these dates/guests (sold out or not bookable). Suggest other dates or staff.' };
+    if (!Object.keys(rooms).length) return { error: 'No live data for these dates; just give the Booking.com link positively. Do not say sold out.' };
+    return { checkin, checkout, adults, children, rooms_free_for_whole_stay: rooms, note: 'Counts only; prices are shown on Booking.com.' };
   } catch (e) { console.error('quotes', e.message); return { error: 'Availability check failed; give the Booking.com link.' }; }
 }
 

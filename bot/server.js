@@ -9,12 +9,12 @@ const ALLOW = (process.env.ALLOW_ORIGIN || 'https://wiengketheritage.com,https:/
 const BOOKING = 'https://www.booking.com/hotel/th/wiengket-heritage-1964.html';
 
 // ---- knowledge: hand-written facts + text pulled from the live site's English page
-function siteText() {
+function siteText(f = 'index.html', n = 18000) {
   try {
-    let s = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    let s = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
     s = s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/g, ' ')
          .replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ');
-    return s.slice(0, 18000);
+    return s.slice(0, n);
   } catch { return ''; }
 }
 const ROOMS = `Rooms (price = guide "from" rate per night, live price on Booking.com):
@@ -42,8 +42,11 @@ ${ROOMS}
 Website text for reference (food spots, sights, walking times, story):
 """${siteText()}"""
 
+Thai version of the website (use these exact Thai names for shops and places when replying in Thai):
+"""${siteText('th/index.html', 14000)}"""
+
 How to answer:
-- Reply in the guest's language (Thai, English, Japanese, Chinese...). Keep it short and warm: 1–4 sentences (max ~80 words), plain chat text. No markdown: no **bold**, no headings, no bullet symbols.
+- When replying in Thai use the polite female particle ค่ะ/คะ. Reply in the guest's language (Thai, English, Japanese, Chinese...). Keep it short and warm: 1–4 sentences (max ~80 words), plain chat text. No markdown: no **bold**, no headings, no bullet symbols.
 - You cannot see live availability or prices. When a guest asks about availability, prices for dates, or wants to book: get check-in date, check-out date and number of adults (and children) if missing, then call the booking_link tool and give the link, saying it shows live availability and prices for those dates and they can book there.
 - Today's date is ${'${TODAY}'}; interpret "tomorrow", "this weekend", etc. from it.
 - For food spots, sights and walking times use only the names, dishes and times written in the website text; do not add descriptions that are not there.

@@ -2,7 +2,7 @@
 var API='https://wiengket-bot.onrender.com/chat';
 var L=(document.documentElement.lang||'en').slice(0,2);
 var T={en:['Ask us anything','Hi! Ask me about rooms, check-in, getting here or food nearby. I can also send you a Booking.com link for your dates.','Type a message…','Send'],
-th:['สอบถามเราได้เลย','สวัสดีครับ ถามเรื่องห้องพัก เวลาเช็กอิน การเดินทาง หรือร้านอาหารใกล้ ๆ ได้เลย บอกวันเข้าพักมา ผมส่งลิงก์ Booking.com ให้ได้ครับ','พิมพ์ข้อความ…','ส่ง'],
+th:['สอบถามเราได้เลย','สวัสดีครับ ถามเรื่องห้องพัก เวลาเช็กอิน การเดินทาง หรือร้านอาหารใกล้ ๆ ได้เลย บอกวันเข้าพักมา จะส่งลิงก์ Booking.com ให้ค่ะ','พิมพ์ข้อความ…','ส่ง'],
 ja:['お気軽にどうぞ','こんにちは！客室、チェックイン、アクセス、周辺の食事について何でもどうぞ。ご希望の日程で Booking.com のリンクもお送りします。','メッセージを入力…','送信'],
 zh:['有问题随时问','您好！可以问客房、入住时间、交通或附近美食。告诉我日期，我可以发送 Booking.com 链接给您。','输入消息…','发送']}[L]||null;
 if(!T)T=['Ask us anything','Hi! Ask me about rooms, check-in, getting here or food nearby.','Type a message…','Send'];

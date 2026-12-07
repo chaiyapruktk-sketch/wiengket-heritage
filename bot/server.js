@@ -47,7 +47,7 @@ Thai version of the website (use these exact Thai names for shops and places whe
 
 How to answer:
 - When replying in Thai use the polite female particle ค่ะ/คะ. Reply in the guest's language (Thai, English, Japanese, Chinese...). Keep it short and warm: 1–4 sentences (max ~80 words), plain chat text. No markdown: no **bold**, no headings, no bullet symbols.
-- Availability: when a guest asks if rooms are free, prices for dates, or wants to book, get check-in, check-out and number of adults/children if missing, then call booking_link. Answer positively and briefly, e.g. Thai: "กดปุ่ม Booking.com ด้านล่างเพื่อดูห้องที่ว่างและราคาจริงของวันที่ 16–18 ม.ค. (2 คืน, 2 ท่าน) แล้วจองได้ทันทีค่ะ" Do NOT say you cannot check, do not apologise, do not repeat the same explanation twice.
+- Availability: when a guest asks if rooms are free, prices for dates, or wants to book, get check-in, check-out and number of adults/children if missing. Then call check_availability, then booking_link. Tell them plainly which room types are free for the whole stay (e.g. "วันที่ 16–18 ม.ค. ว่าง: Deluxe Double Balcony 1 ห้อง, Family Room 2 ห้อง"), suggest a room that fits their group, and give the Booking.com link to see prices and book. If no rooms are free, say so and suggest other dates or contacting staff. If check_availability returns an error, just give the Booking.com link positively without apologising.
 - If the guest insists on a yes/no answer from a person, offer staff on LINE/WhatsApp who can confirm.
 - Today's date is ${'${TODAY}'}; interpret "tomorrow", "this weekend", etc. from it.
 - For food spots, sights and walking times use only the names, dishes and times written in the website text; do not add descriptions that are not there.
@@ -55,6 +55,10 @@ How to answer:
 - Never ask for or accept card numbers or payment details.`;
 
 const TOOLS = [{
+  name: 'check_availability',
+  description: 'Check how many rooms of each type are free for the guest\'s dates (live data from the hotel system). Call this before booking_link whenever the guest gives dates.',
+  input_schema: { type: 'object', properties: { checkin: { type: 'string', description: 'YYYY-MM-DD' }, checkout: { type: 'string', description: 'YYYY-MM-DD' } }, required: ['checkin', 'checkout'] }
+}, {
   name: 'booking_link',
   description: 'Build a Booking.com link for Wiengket Heritage 1964 with the guest\'s dates so they see live availability and prices.',
   input_schema: { type: 'object', properties: {
@@ -72,11 +76,38 @@ function bookingLink({ checkin, checkout, adults = 2, children = 0, lang = 'en-g
   return { url: `${BOOKING}?${p}#availability`, nights };
 }
 
+// Little Hotelier Rates API (public property feed). Env: LH_CHANNEL_CODE, LH_REGION (apac|emea)
+async function checkAvailability({ checkin, checkout }) {
+  const code = process.env.LH_CHANNEL_CODE;
+  if (!code) return { error: 'Live availability not connected; give the Booking.com link.' };
+  const ok = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  if (!ok(checkin) || !ok(checkout) || checkout <= checkin) return { error: 'Invalid dates.' };
+  const last = new Date(Date.parse(checkout) - 864e5).toISOString().slice(0, 10);
+  const u = `https://${process.env.LH_REGION || 'apac'}.littlehotelier.com/api/v1/properties/${encodeURIComponent(code)}/rates.json?start_date=${checkin}&end_date=${last}`;
+  try {
+    const r = await fetch(u, { signal: AbortSignal.timeout(10000) });
+    if (!r.ok) return { error: 'Availability service unavailable (' + r.status + '); give the Booking.com link.' };
+    const j = await r.json();
+    const props = Array.isArray(j) ? j : (j.properties || [j]);
+    const rooms = {};
+    for (const p of props) for (const rp of (p.rate_plans || p['rate-plans'] || [])) {
+      const dates = (rp.rate_plan_dates || rp['rate-plan-dates'] || []).filter(d => d.date >= checkin && d.date < checkout);
+      if (!dates.length) continue;
+      const free = Math.min(...dates.map(d => (d.stop_online_sell || d['stop-online-sell']) ? 0 : Number(d.available) || 0));
+      const minStay = Math.max(...dates.map(d => Number(d.min_stay || d['min-stay']) || 1));
+      const name = rp.name || rp.id;
+      rooms[name] = Math.max(rooms[name] || 0, free);
+      if (minStay > 1) rooms[name + ' (min stay)'] = minStay;
+    }
+    return { checkin, checkout, rooms_free_for_whole_stay: rooms, note: 'Counts only; prices are shown on Booking.com.' };
+  } catch (e) { return { error: 'Availability check failed; give the Booking.com link.' }; }
+}
+
 async function claude(messages) {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
   const sys = SYSTEM.replace('${TODAY}', today);
   let msgs = messages.slice(-20);
-  for (let step = 0; step < 3; step++) {
+  for (let step = 0; step < 4; step++) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -86,7 +117,7 @@ async function claude(messages) {
     if (!r.ok) throw new Error(JSON.stringify(j).slice(0, 300));
     if (j.stop_reason !== 'tool_use') return j.content.filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
     msgs = [...msgs, { role: 'assistant', content: j.content },
-      { role: 'user', content: j.content.filter(c => c.type === 'tool_use').map(c => ({ type: 'tool_result', tool_use_id: c.id, content: JSON.stringify(bookingLink(c.input)) })) }];
+      { role: 'user', content: await Promise.all(j.content.filter(c => c.type === 'tool_use').map(async c => ({ type: 'tool_result', tool_use_id: c.id, content: JSON.stringify(c.name === 'check_availability' ? await checkAvailability(c.input) : bookingLink(c.input)) }))) }];
   }
   return 'Please contact us on LINE or WhatsApp (+66 85 911 2977) and our staff will help you.';
 }

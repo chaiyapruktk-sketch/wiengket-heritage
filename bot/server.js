@@ -196,7 +196,7 @@ async function fbHandle(ev) {
   try { reply = await claude(h, cards); } catch (e) { console.error(e); reply = 'Sorry, please message us on LINE or WhatsApp: +66 85 911 2977'; }
   h.push({ role: 'assistant', content: reply }); fbHist.set(psid, h.slice(-16));
   if (reply) await fbSend(psid, reply);
-  if (cards.length) await fbCards(psid, cards);
+  if (cards.length) await fbCards(psid, cards, /[\u0E00-\u0E7F]/.test(text) ? 'th' : 'en');
   await fbQuick(psid, /[\u0E00-\u0E7F]/.test(text) ? 'th' : 'en');
 }
 async function fbQuick(psid, lang) {
@@ -208,7 +208,8 @@ async function fbQuick(psid, lang) {
     body: JSON.stringify({ recipient: { id: psid }, messaging_type: 'RESPONSE', message: { text: lang === 'th' ? 'เลือกหัวข้อได้เลยค่ะ 👇' : 'Pick a topic 👇', quick_replies: Q.map(([t, p]) => ({ content_type: 'text', title: t.slice(0, 20), payload: p })) } })
   }).catch(() => {});
 }
-async function fbCards(psid, cards) {
+async function fbCards(psid, cards, lang = 'en') {
+  if (cards.length > 1) await fbSend(psid, lang === 'th' ? `👉 มีทั้งหมด ${Math.min(cards.length, 10)} การ์ด ปัดการ์ดไปทางซ้ายเพื่อดูแบบอื่น (บนคอมกดลูกศร ›)` : `👉 ${Math.min(cards.length, 10)} cards – swipe left to see more (on desktop click ›)`);
   cards = cards.map(c => c.image ? c : { ...c, image: 'https://wiengketheritage.com/img/street.jpg' });
   const elements = cards.slice(0, 10).map(c => ({
     title: (c.title || '').slice(0, 80), subtitle: (c.subtitle || '').slice(0, 80),

@@ -201,8 +201,8 @@ async function fbHandle(ev) {
 }
 async function fbQuick(psid, lang) {
   const Q = lang === 'th'
-    ? [['🛏 ห้องพัก', 'มีห้องแบบไหนบ้าง'], ['🍜 ร้านอาหาร', 'แนะนำร้านอาหารใกล้ๆ'], ['🗺 เที่ยวใกล้ๆ', 'แนะนำเส้นทางเที่ยวครึ่งวัน'], ['✈️ เดินทางมา', 'เดินทางมาโรงแรมยังไง'], ['🏪 ร้านสะดวกซื้อ/ห้าง', 'เซเว่นกับห้างใกล้ๆ'], ['ℹ️ ข้อมูลโรงแรม', 'ข้อมูลโรงแรม เช็กอิน wifi อาหารเช้า'], ['📅 เช็กห้อง/จอง', 'อยากจองห้อง']]
-    : [['🛏 Rooms', 'What rooms do you have?'], ['🍜 Food', 'Recommend food nearby'], ['🗺 Sights', 'Half-day walking route'], ['✈️ Getting here', 'How do I get to the hotel?'], ['🏪 Shops & malls', '7-Eleven and malls nearby'], ['ℹ️ Hotel info', 'Hotel info: check-in, Wi-Fi, breakfast'], ['📅 Book', 'I want to book a room']];
+    ? [['🛏 ห้องพัก', 'มีห้องแบบไหนบ้าง'], ['📅 จองห้องพัก', 'อยากจองห้องพัก'], ['✈️ การเดินทาง', 'เดินทางมาโรงแรมยังไง'], ['🗺 แนะนำที่เที่ยว', 'แนะนำที่เที่ยวใกล้ๆ และเส้นทางเดินครึ่งวัน'], ['🍜 แนะนำอาหาร', 'แนะนำร้านอาหารใกล้ๆ']]
+    : [['🛏 Rooms', 'What rooms do you have?'], ['📅 Book a room', 'I want to book a room'], ['✈️ Getting here', 'How do I get to the hotel?'], ['🗺 Things to see', 'What to see nearby and a half-day walking route'], ['🍜 Food', 'Recommend food nearby']];
   await fetch(`https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(process.env.FB_PAGE_TOKEN || '')}`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ recipient: { id: psid }, messaging_type: 'RESPONSE', message: { text: lang === 'th' ? 'เลือกหัวข้อได้เลยค่ะ 👇' : 'Pick a topic 👇', quick_replies: Q.map(([t, p]) => ({ content_type: 'text', title: t.slice(0, 20), payload: p })) } })

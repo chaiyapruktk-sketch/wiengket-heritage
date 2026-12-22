@@ -20,11 +20,11 @@ function siteText(f = 'index.html', n = 18000) {
   } catch { return ''; }
 }
 const ROOMS = `Rooms (price = guide "from" rate per night, live price on Booking.com):
-1. Standard Double – double bed, 20 m², room 204, from THB 1,650
-2. Superior King – king bed, 20 m², rooms 201/203, from THB 1,750
-3. Superior Twin – twin beds, 20 m², room 202, from THB 1,750
-4. Superior Studio – double bed, 28 m², corner room 205, from THB 1,950
-5. Deluxe Double Balcony – double bed, 27 m², private balcony, rooms 303/304, from THB 2,150
+1. Standard Double Room – double bed, 20 m², room 204, no full window (only a small high pane), from THB 1,650
+2. Superior King Room – king bed, 20 m², rooms 201/203, from THB 1,750
+3. Superior Twin Room – twin beds, 20 m², room 202, from THB 1,750
+4. Superior Studio Room – double bed, 28 m², corner room 205, from THB 1,950
+5. Deluxe Double Balcony Room – double bed, 27 m², private balcony, rooms 303/304, from THB 2,150
 6. Family Room with Balcony – 2 double beds, 32 m², rooms 301/302, from THB 2,950
 Room pages: https://wiengketheritage.com/rooms/<standard-double|superior-king|superior-twin|superior-studio|deluxe-double-balcony|family-room-balcony>/`;
 

@@ -428,7 +428,7 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
     <label>チェックイン<input type="date" id="ci" required></label>
     <label>チェックアウト<input type="date" id="co" required><span id="nights" style="font-size:12px;letter-spacing:0;text-transform:none;color:var(--green);font-weight:500;margin-top:2px"></span></label>
     <label>人数<select id="gu"><option>大人 1 名</option><option selected>大人 2 名</option><option>3 名</option><option>4 名</option><option>ファミリー（2+2）</option></select></label>
-    <label>客室<select id="rm"><option>指定なし</option><option>Standard Double</option><option>Superior King</option><option>Superior Twin</option><option>Superior Studio</option><option>Deluxe Double Balcony</option><option>Family Room with Balcony</option></select></label>
+    <label>客室<select id="rm"><option>指定なし</option><option>Standard Double Room</option><option>Superior King Room</option><option>Superior Twin Room</option><option>Superior Studio Room</option><option>Deluxe Double Balcony Room</option><option>Family Room with Balcony</option></select></label>
     <button type="submit">空室を確認 →</button>
   </form>
   <p class="note">Booking.comで空室を確認し、そのままご予約いただけます。先に質問したい方は <a href="#" id="askLine" style="text-decoration:underline">LINE でお問い合わせ</a></p>
@@ -678,12 +678,12 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
 
 <script>
 const ROOMS=[
- {n:"Standard Double",b:"ダブルベッド",sz:20,no:"204",p:1650,tag:"お得",f:["double"],k:"アートを飾った落ち着いた客室。徒歩で街歩きを楽しむ一人旅やカップルに。",imgs:["std1","std2","detail","bath1","towel"]},
- {n:"Superior King",b:"キングベッド",sz:20,no:"201 · 203",p:1750,tag:"人気 No.1",f:["double"],k:"背の高い鎧戸の窓から光が差し込み、デスク付き。長期滞在やリモートワークに。",imgs:["supd1","supd2","supd3","bath3","door"]},
- {n:"Superior Twin",b:"ツインベッド",sz:20,no:"202",p:1750,tag:"友人向け",f:["twin"],k:"ベッド 2 台。友人や同僚と旧市街を巡る拠点に。",imgs:["twin1","twin2","twin3","bath4"]},
- {n:"Superior Studio",b:"ダブルベッド",sz:28,no:"205",p:1950,tag:"広々",f:["double"],k:"二面採光の広い角部屋。ゆったりくつろげます。",imgs:["studio1","studio2","studio3","bath5"]},
- {n:"Deluxe Double Balcony",b:"ダブルベッド",sz:27,no:"303 · 304",p:2150,tag:"ゲストに人気",f:["double"],k:"専用のタイル張りバルコニーから、目覚める旧市街を眺めて。カップルに人気。",imgs:["deluxe1","deluxe2","deluxe3","balcony2","street","bath2"]},
- {n:"Family Room with Balcony",b:"ダブルベッド 2 台",sz:32,no:"301 · 302",p:2950,tag:"バルコニー付き",f:["family"],k:"天蓋付きダブルベッド 2 台の広い客室。家族や少人数グループに。",imgs:["fam1","fam2","fam3","bath3"]}
+ {n:"Standard Double Room",b:"ダブルベッド",sz:20,no:"204",p:1650,tag:"お得",f:["double"],k:"眺望用の窓はなく、高い位置に小窓のみです。アートを飾った落ち着いた客室。徒歩で街歩きを楽しむ一人旅やカップルに。",imgs:["std1","std2","detail","bath1","towel"]},
+ {n:"Superior King Room",b:"キングベッド",sz:20,no:"201 · 203",p:1750,tag:"人気 No.1",f:["double"],k:"背の高い鎧戸の窓から光が差し込み、デスク付き。長期滞在やリモートワークに。",imgs:["supd3","studio3","bath3"]},
+ {n:"Superior Twin Room",b:"ツインベッド",sz:20,no:"202",p:1750,tag:"友人向け",f:["twin"],k:"ベッド 2 台。友人や同僚と旧市街を巡る拠点に。",imgs:["twin1","twin2","twin3","bath4"]},
+ {n:"Superior Studio Room",b:"ダブルベッド",sz:28,no:"205",p:1950,tag:"広々",f:["double"],k:"二面採光の広い角部屋。ゆったりくつろげます。",imgs:["studio1","deluxe1","bath5"]},
+ {n:"Deluxe Double Balcony Room",b:"ダブルベッド",sz:27,no:"303 · 304",p:2150,tag:"ゲストに人気",f:["double"],k:"専用のタイル張りバルコニーから、目覚める旧市街を眺めて。カップルに人気。",imgs:["supd1","supd2","deluxe2","balcony2","street","bath2"]},
+ {n:"Family Room with Balcony",b:"ダブルベッド 2 台",sz:32,no:"301 · 302",p:2950,tag:"バルコニー付き",f:["family"],k:"天蓋付きダブルベッド 2 台の広い客室。家族や少人数グループに。",imgs:["fam1","fam2","fam3","deluxe3","door","bath3"]}
 ];
 const RS=["standard-double", "superior-king", "superior-twin", "superior-studio", "deluxe-double-balcony", "family-room-balcony"];const g=document.getElementById('rgrid');
 ROOMS.forEach((r,i)=>{

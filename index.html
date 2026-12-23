@@ -592,7 +592,7 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
       <div><h3>STAIRS / LIFT</h3><p>Stairs only – no lift.</p></div>
       <div><h3>SMOKING</h3><p>Non-smoking property.</p></div>
       <div><h3>PETS</h3><p>Pets are not allowed.</p></div>
-      <div><h3>PARKING</h3><p>Street parking by the hotel for up to 2 cars. Please message us before you arrive.</p></div>
+      <div><h3>PARKING</h3><p>Street parking beside or in front of the hotel for up to 2 cars. Overnight parking is possible. Please tell us in advance.</p></div>
     </div>
   </div>
 </section>
@@ -931,6 +931,7 @@ coL.addEventListener('click',e=>{e.preventDefault();open('out')});
 @media(max-width:600px){.sth{flex-basis:72px;width:72px;height:56px}}
 .why .num{display:block;background:none;width:auto;height:auto;border-radius:0;text-align:left}.fgrid svg{display:block}.fgrid small{margin-top:2px}.dist.more li>span:last-child em{display:block;font-size:13px;text-align:right;line-height:1.2}.dist .nm+small{display:block}
 @media(max-width:700px){.eat-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:12px;-webkit-overflow-scrolling:touch}.eat-grid .eat-card{flex:0 0 82%;min-width:0;scroll-snap-align:start}.eat-layout>*{min-width:0}}
+.dist.sights li>div .cr{font:400 11px/1.35 var(--sans)!important;text-align:left;white-space:normal}.lessb{display:none}@media(max-width:700px){.less>li:nth-child(n+6){display:none}.lessb{display:block;width:100%;min-height:46px;margin:12px 0 24px;background:none;border:1px solid var(--green);color:var(--green);font:500 15px var(--sans);cursor:pointer}}
 </style>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
@@ -996,5 +997,6 @@ build('lmF',[...document.querySelectorAll('.eat-card[data-n],.dist.more li[data-
 </script>
 <script src="/bot/widget.js" defer></script>
 <script>addEventListener('load',()=>document.querySelectorAll('[data-bg]').forEach(e=>e.style.backgroundImage=`url(${e.dataset.bg})`));</script>
+<script>document.querySelectorAll('.dist.sights,.dist.more').forEach(u=>{const n=u.children.length;if(n<7)return;const b=document.createElement('button');b.type='button';b.className='lessb';const t=()=>{const c=u.classList.contains('less');b.textContent=c?'Show all ('+n+')':'Show less';b.setAttribute('aria-expanded',String(!c))};b.onclick=()=>{u.classList.toggle('less');t();if(u.classList.contains('less'))u.scrollIntoView({block:'start'})};u.classList.add('less');t();u.after(b)});</script>
 </body>
 </html>

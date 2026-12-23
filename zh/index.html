@@ -594,7 +594,7 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
       <div><h3>电梯 / 楼梯</h3><p>仅有楼梯，无电梯。</p></div>
       <div><h3>吸烟</h3><p>全楼禁烟。</p></div>
       <div><h3>宠物</h3><p>不允许携带宠物。</p></div>
-      <div><h3>停车</h3><p>酒店附近路边可停 2 辆车，请在抵达前联系我们确认。</p></div>
+      <div><h3>停车</h3><p>酒店旁或门前路边可停 2 辆车，可过夜停放。自驾前来请提前告知。</p></div>
     </div>
   </div>
 </section>
@@ -667,7 +667,7 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
     <div><h4>地址</h4><p>208/4-5 Trok Sake, Tanao Road<br>Old Town, Bangkok 10200<br>入住 14:00 · 退房 12:00</p></div>
     <div><h4>联系方式</h4><p><a href="tel:+66859112977">Tel 085 911 2977</a><br>LINE 085 911 2977<br><a href="https://www.instagram.com/wiengketheritage1964" target="_blank" rel="noopener">Instagram @wiengketheritage1964</a></p></div>
   <div><h4>客房</h4><p><a href="rooms/standard-double/">Standard Double Room</a><br/><a href="rooms/superior-king/">Superior King Room</a><br/><a href="rooms/superior-twin/">Superior Twin Room</a><br/><a href="rooms/superior-studio/">Superior Studio Room</a><br/><a href="rooms/deluxe-double-balcony/">Deluxe Double Balcony Room</a><br/><a href="rooms/family-room-balcony/">Family Room with Balcony</a></p></div>
-<div><h4>指南（英文）</h4><p><a href="../hotel-near-grand-palace/">大皇宫附近住宿</a><br/><a href="../hotel-near-khao-san-road/">考山路附近住宿</a><br/><a href="https://www.facebook.com/wiengketheritage1964/" target="_blank" rel="noopener">Facebook</a></p></div>
+<div><h4>指南</h4><p><a href="hotel-near-grand-palace/">大皇宫附近住宿</a><br/><a href="hotel-near-khao-san-road/">考山路附近住宿</a><br/><a href="https://www.facebook.com/wiengketheritage1964/" target="_blank" rel="noopener">Facebook</a></p></div>
 </div>
   <div class="wrap" style="display:block;margin-top:40px;font-size:12px;opacity:.6">© Wiengket Heritage 1964 版权所有 · <a href="../privacy/">隐私政策（英文）</a></div>
 </footer>
@@ -933,6 +933,7 @@ coL.addEventListener('click',e=>{e.preventDefault();open('out')});
 @media(max-width:600px){.sth{flex-basis:72px;width:72px;height:56px}}
 .why .num{display:block;background:none;width:auto;height:auto;border-radius:0;text-align:left}.fgrid svg{display:block}.fgrid small{margin-top:2px}.dist.more li>span:last-child em{display:block;font-size:13px;text-align:right;line-height:1.2}.dist .nm+small{display:block}
 @media(max-width:700px){.eat-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:12px;-webkit-overflow-scrolling:touch}.eat-grid .eat-card{flex:0 0 82%;min-width:0;scroll-snap-align:start}.eat-layout>*{min-width:0}}
+.dist.sights li>div .cr{font:400 11px/1.35 var(--sans)!important;text-align:left;white-space:normal}.lessb{display:none}@media(max-width:700px){.less>li:nth-child(n+6){display:none}.lessb{display:block;width:100%;min-height:46px;margin:12px 0 24px;background:none;border:1px solid var(--green);color:var(--green);font:500 15px var(--sans);cursor:pointer}}
 </style>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
@@ -998,5 +999,6 @@ build('lmF',[...document.querySelectorAll('.eat-card[data-n],.dist.more li[data-
 </script>
 <script src="/bot/widget.js" defer></script>
 <script>addEventListener('load',()=>document.querySelectorAll('[data-bg]').forEach(e=>e.style.backgroundImage=`url(${e.dataset.bg})`));</script>
+<script>document.querySelectorAll('.dist.sights,.dist.more').forEach(u=>{const n=u.children.length;if(n<7)return;const b=document.createElement('button');b.type='button';b.className='lessb';const t=()=>{const c=u.classList.contains('less');b.textContent=c?'查看全部 ('+n+')':'收起';b.setAttribute('aria-expanded',String(!c))};b.onclick=()=>{u.classList.toggle('less');t();if(u.classList.contains('less'))u.scrollIntoView({block:'start'})};u.classList.add('less');t();u.after(b)});</script>
 </body>
 </html>

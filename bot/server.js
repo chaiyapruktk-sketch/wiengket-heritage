@@ -37,8 +37,8 @@ Key facts:
 - Cancellation depends on the rate the guest chooses on Booking.com; terms are shown there before confirming.
 - Children aged 3+ welcome. Extra bed THB 450/night on request, subject to availability. No cots. Main guest must be 18+.
 - No breakfast service; complimentary refreshment corner. Stairs only, no lift. Non-smoking. No pets. No parties.
-- Parking: street parking by the hotel for up to 2 cars. Ask guests to message staff before arriving. Do not promise or reserve a space, and do not state a fee or hours (say staff will confirm).
-- Contact a human: LINE @ 0859112977 (https://line.me/R/ti/p/~0859112977), WhatsApp https://wa.me/66859112977, phone +66 85 911 2977.
+- Parking: street parking near the hotel for up to 2 cars (say "near the hotel" / "ใกล้โรงแรม", not "in front of"). Ask guests to message staff before arriving. Do not promise or reserve a space, and do not state a fee or hours (say staff will confirm).
+- Contact a human: LINE ID 0859112977 (never write an @ before it; link: https://line.me/R/ti/p/~0859112977), WhatsApp https://wa.me/66859112977, phone +66 85 911 2977.
 - Ratings: Booking.com 9.4, Google 4.9.
 ${ROOMS}
 
@@ -137,7 +137,7 @@ async function checkAvailability({ checkin, checkout, adults = 2, children = 0 }
 async function runTool(c, cards) {
   if (c.name === 'check_availability') return checkAvailability(c.input);
   if (c.name === 'booking_link') { const r = bookingLink(c.input); if (r.url) cards.push({ title: 'Booking.com', subtitle: `${c.input.checkin} → ${c.input.checkout} · ${r.nights} night(s)`, image: 'https://wiengketheritage.com/img/front.jpg', url: r.url, book: true }); return r; }
-  if (c.name === 'show_cards') { const x = pickCards(c.input); cards.push(...x); return { shown: x.map(k => k.title), note: 'Cards are displayed to the guest. Any text you wrote before this call was NOT shown. Now write the actual answer to the guest\'s question in the guest\'s own language (1-2 sentences); do not list the cards again.' }; }
+  if (c.name === 'show_cards') { const x = pickCards(c.input); cards.push(...x); return { shown: x.map(k => k.title), note: 'Cards are displayed to the guest BELOW your message (never say above). Any text you wrote before this call was NOT shown. Now write the actual answer to the guest\'s question in the guest\'s own language (1-2 sentences); do not list the cards again.' }; }
   if (c.name === 'walking_route') { const L = CARDS[c.input.lang] || CARDS.en; (c.input.stops || []).map(i => L.sights[i]).filter(Boolean).slice(0, 8).forEach((p, k) => cards.push({ ...p, title: `${k + 1}. ${p.title}` })); const r = routeCard(c.input); if (r) cards.push(r); return r ? { shown: r.subtitle, url: r.url, note: 'Route card shown; briefly describe the walk order and rough total time from the sights walking times.' } : { error: 'no stops' }; }
   return { error: 'unknown tool' };
 }
@@ -215,7 +215,7 @@ async function fbCards(psid, cards, lang = 'en') {
   const elements = cards.slice(0, 10).map(c => ({
     title: (c.title || '').slice(0, 80), subtitle: (c.subtitle || '').slice(0, 80),
     ...(c.image ? { image_url: c.image } : {}),
-    ...(c.url ? { default_action: { type: 'web_url', url: c.url }, buttons: [{ type: 'web_url', url: c.url, title: c.book ? 'Book on Booking.com' : c.route ? 'Open route' : (c.fits ? 'See room' : 'Open map') }] } : {})
+    ...(c.url ? { default_action: { type: 'web_url', url: c.url }, buttons: [{ type: 'web_url', url: c.url, title: c.book ? 'Book on Booking.com' : c.route ? 'Open route' : c.fits ? 'See room' : /wa\.me/.test(c.url) ? 'WhatsApp' : /wiengketheritage\.com/.test(c.url) ? (lang === 'th' ? 'ดูรายละเอียด' : 'See details') : 'Open map' }] } : {})
   }));
   await fetch(`https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(process.env.FB_PAGE_TOKEN || '')}`, {
     method: 'POST', headers: { 'content-type': 'application/json' },

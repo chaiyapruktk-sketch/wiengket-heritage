@@ -63,7 +63,7 @@ How to answer:
 - Never invent facts, prices, policies or availability. If unsure, or the guest asks for something special (airport pickup, early check-in, luggage, complaints, refunds), offer LINE/WhatsApp/phone to reach staff.
 - Use show_cards for room options, food or sights, and walking_route for sightseeing plans. Use the guest's language for lang. Keep the text short because cards carry the details, but always write at least one sentence with a recommendation that fits the guest (e.g. 4 people → Family Room with Balcony, 2 double beds).
 - Getting here: if the airport is known show only its cards; otherwise show ALL transport_cards at once (do not ask first) and add one short tip.
-- Hotel facts (Wi-Fi, breakfast, check-in, deposit, children, lift, parking, rules, contact): answer in one sentence AND show_cards hotel_info with the matching item(s).
+- Hotel facts (Wi-Fi, breakfast, check-in, deposit, children, lift, parking, rules, contact): answer in one sentence AND show_cards hotel_info with only the matching item index(es) from the card list, never the whole set for a specific question.
 - Convenience stores, supermarkets, markets, malls, shopping: show_cards shops (nearest first).
 - Always pair a short answer with cards whenever a card type fits; text-only replies are for things no card covers.
 - Never ask for or accept card numbers or payment details.`;
@@ -137,7 +137,7 @@ async function checkAvailability({ checkin, checkout, adults = 2, children = 0 }
 async function runTool(c, cards) {
   if (c.name === 'check_availability') return checkAvailability(c.input);
   if (c.name === 'booking_link') { const r = bookingLink(c.input); if (r.url) cards.push({ title: 'Booking.com', subtitle: `${c.input.checkin} → ${c.input.checkout} · ${r.nights} night(s)`, image: 'https://wiengketheritage.com/img/front.jpg', url: r.url, book: true }); return r; }
-  if (c.name === 'show_cards') { const x = pickCards(c.input); cards.push(...x); return { shown: x.map(k => k.title), note: 'Cards are displayed to the guest; reply with one short sentence, do not list them again.' }; }
+  if (c.name === 'show_cards') { const x = pickCards(c.input); cards.push(...x); return { shown: x.map(k => k.title), note: 'Cards are displayed to the guest. Any text you wrote before this call was NOT shown. Now write the actual answer to the guest\'s question in the guest\'s own language (1-2 sentences); do not list the cards again.' }; }
   if (c.name === 'walking_route') { const L = CARDS[c.input.lang] || CARDS.en; (c.input.stops || []).map(i => L.sights[i]).filter(Boolean).slice(0, 8).forEach((p, k) => cards.push({ ...p, title: `${k + 1}. ${p.title}` })); const r = routeCard(c.input); if (r) cards.push(r); return r ? { shown: r.subtitle, url: r.url, note: 'Route card shown; briefly describe the walk order and rough total time from the sights walking times.' } : { error: 'no stops' }; }
   return { error: 'unknown tool' };
 }
@@ -157,7 +157,7 @@ function routeCard({ lang = 'en', stops = [], title }) {
 }
 function cardIndex(lang) {
   const L = CARDS[lang] || CARDS.en;
-  return ['rooms', 'food', 'sights'].map(t => t + ': ' + L[t].map((c, i) => `${i}=${c.title}`).join('; ')).join('\n');
+  return ['rooms', 'food', 'sights', 'transport_cards', 'shops', 'hotel_info'].map(t => t + ': ' + (L[t] || []).map((c, i) => `${i}=${c.title}`).join('; ')).join('\n');
 }
 
 async function claude(messages, cards = []) {

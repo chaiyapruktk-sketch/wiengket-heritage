@@ -37,6 +37,7 @@ Key facts:
 - Cancellation depends on the rate the guest chooses on Booking.com; terms are shown there before confirming.
 - Children aged 3+ welcome. Extra bed THB 450/night on request, subject to availability. No cots. Main guest must be 18+.
 - No breakfast service; complimentary refreshment corner. Stairs only, no lift. Non-smoking. No pets. No parties.
+- Parking: street parking by the hotel for up to 2 cars. Ask guests to message staff before arriving. Do not promise or reserve a space, and do not state a fee or hours (say staff will confirm).
 - Contact a human: LINE @ 0859112977 (https://line.me/R/ti/p/~0859112977), WhatsApp https://wa.me/66859112977, phone +66 85 911 2977.
 - Ratings: Booking.com 9.4, Google 4.9.
 ${ROOMS}
@@ -62,14 +63,14 @@ How to answer:
 - Never invent facts, prices, policies or availability. If unsure, or the guest asks for something special (airport pickup, early check-in, luggage, complaints, refunds), offer LINE/WhatsApp/phone to reach staff.
 - Use show_cards for room options, food or sights, and walking_route for sightseeing plans. Use the guest's language for lang. Keep the text short because cards carry the details, but always write at least one sentence with a recommendation that fits the guest (e.g. 4 people → Family Room with Balcony, 2 double beds).
 - Getting here: if the airport is known show only its cards; otherwise show ALL transport_cards at once (do not ask first) and add one short tip.
-- Hotel facts (Wi-Fi, breakfast, check-in, deposit, children, lift, rules, contact): answer in one sentence AND show_cards hotel_info with the matching item(s).
+- Hotel facts (Wi-Fi, breakfast, check-in, deposit, children, lift, parking, rules, contact): answer in one sentence AND show_cards hotel_info with the matching item(s).
 - Convenience stores, supermarkets, markets, malls, shopping: show_cards shops (nearest first).
 - Always pair a short answer with cards whenever a card type fits; text-only replies are for things no card covers.
 - Never ask for or accept card numbers or payment details.`;
 
 const TOOLS = [{
   name: 'show_cards',
-  description: 'Show the guest swipeable picture cards. type: rooms (room types), food (restaurants & street food nearby), sights (attractions nearby with walking time), transport_cards (how to get to the hotel from BKK/DMK airports and MRT, each opens Google Maps directions; use for any getting-here question, items 0-2 = Suvarnabhumi (bus S1, taxi, Airport Rail Link), 3-4 = Don Mueang (bus A4, taxi), 5 = MRT Sam Yot, 6 = city bus, 7 = taxi in the city), shops (7-Eleven, Big C mini, Bang Lamphu Market, Old Siam Plaza, ICONSIAM, MBK, centralwOrld with walking time/hours), hotel_info (check-in/out, Wi-Fi & room amenities, breakfast/refreshment corner, housekeeping & water, children/extra bed, stairs/no lift/house rules, contact staff). Use whenever the guest asks for room options, where to eat, or what to see. Pick the items that fit (indexes from the lists in the system prompt), max 10.',
+  description: 'Show the guest swipeable picture cards. type: rooms (room types), food (restaurants & street food nearby), sights (attractions nearby with walking time), transport_cards (how to get to the hotel from BKK/DMK airports and MRT, each opens Google Maps directions; use for any getting-here question, items 0-2 = Suvarnabhumi (bus S1, taxi, Airport Rail Link), 3-4 = Don Mueang (bus A4, taxi), 5 = MRT Sam Yot, 6 = city bus, 7 = taxi in the city), shops (7-Eleven, Big C mini, Bang Lamphu Market, Old Siam Plaza, ICONSIAM, MBK, centralwOrld with walking time/hours), hotel_info (check-in/out, Wi-Fi & room amenities, breakfast/refreshment corner, housekeeping & water, children/extra bed, stairs/no lift/house rules, contact staff, street parking). Use whenever the guest asks for room options, where to eat, or what to see. Pick the items that fit (indexes from the lists in the system prompt), max 10.',
   input_schema: { type: 'object', properties: { type: { type: 'string', enum: ['rooms', 'food', 'sights', 'transport_cards', 'shops', 'hotel_info'] }, lang: { type: 'string', enum: ['en', 'th', 'ja', 'zh'] }, items: { type: 'array', items: { type: 'integer' }, description: '0-based indexes; omit for the first 8' } }, required: ['type', 'lang'] }
 }, {
   name: 'walking_route',

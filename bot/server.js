@@ -192,6 +192,12 @@ async function fbSend(psid, text) {
 async function fbHandle(ev) {
   const psid = ev.sender && ev.sender.id, text = (ev.message && !ev.message.is_echo && ((ev.message.quick_reply && ev.message.quick_reply.payload) || ev.message.text)) || (ev.postback && (ev.postback.payload || ev.postback.title));
   if (!psid || !text) return;
+  if (/^\s*(ลบข้อมูล(ของฉัน)?|delete my data)\s*[.!]?\s*$/i.test(text)) {
+    fbHist.delete(psid);
+    return fbSend(psid, /[\u0E00-\u0E7F]/.test(text)
+      ? 'ล้างความจำของผู้ช่วยเกี่ยวกับบทสนทนานี้แล้วค่ะ หากต้องการให้ลบข้อความออกจากกล่องข้อความของเพจด้วย กรุณาแจ้งโรงแรมที่ LINE ID 0859112977 หรือโทร 085 911 2977 ค่ะ\nhttps://wiengketheritage.com/th/privacy/#delete'
+      : 'The assistant\'s memory of this conversation has been cleared. To have it removed from our Page inbox too, please contact us on WhatsApp or phone: +66 85 911 2977.\nhttps://wiengketheritage.com/privacy/#delete');
+  }
   const h = fbHist.get(psid) || []; h.push({ role: 'user', content: text });
   let reply; const cards = [];
   try { reply = await claude(h, cards); } catch (e) { console.error(e); reply = 'Sorry, please message us on LINE or WhatsApp: +66 85 911 2977'; }

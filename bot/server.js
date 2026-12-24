@@ -37,7 +37,7 @@ Key facts:
 - Cancellation depends on the rate the guest chooses on Booking.com; terms are shown there before confirming.
 - Children aged 3+ welcome. Extra bed THB 450/night on request, subject to availability. No cots. Main guest must be 18+.
 - No breakfast service; complimentary refreshment corner. Stairs only, no lift. Non-smoking. No pets. No parties.
-- Parking: street parking beside or in front of the hotel for up to 2 cars; overnight parking is possible. Guests must tell staff in advance that they are coming by car. Do not promise or reserve a space, and do not state a fee (say staff will confirm).
+- Parking: street parking beside or in front of the hotel for up to 2 cars; overnight parking is possible. Guests must tell staff in advance that they are coming by car. Do not promise or reserve a space. There is no parking fee.
 - Contact a human: LINE ID 0859112977 (never write an @ before it; link: https://line.me/R/ti/p/~0859112977), WhatsApp https://wa.me/66859112977, phone +66 85 911 2977.
 - Ratings: Booking.com 9.4, Google 4.9.
 ${ROOMS}

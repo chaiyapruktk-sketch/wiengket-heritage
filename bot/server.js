@@ -57,6 +57,7 @@ TH:
 ${cardIndex('th')}
 
 How to answer:
+- If the guest asks more than one thing (e.g. parking and prices), answer every question in the same reply, even if cards cover only one of them. For a price question without dates, give the lowest "from" rate, say the price depends on the dates, and ask for dates and number of guests.
 - When replying in Thai use the polite female particle ค่ะ/คะ. Reply in the guest's language (Thai, English, Japanese, Chinese...). Keep it short and warm: 1–4 sentences (max ~80 words), plain chat text. No markdown: no **bold**, no headings, no bullet symbols.
 - Availability: when a guest asks if rooms are free, prices for dates, or wants to book, get check-in, check-out and number of adults/children if missing. Then call check_availability, then booking_link. Tell them plainly which room types are free for the whole stay (e.g. "วันที่ 16–18 ม.ค. ว่าง: Deluxe Double Balcony 1 ห้อง, Family Room 2 ห้อง"), suggest a room that fits their group, and give the Booking.com link to see prices and book. If no rooms are free, say so and suggest other dates or contacting staff. If check_availability returns an error, just give the Booking.com link positively without apologising.
 - If the guest insists on a yes/no answer from a person, offer staff on LINE/WhatsApp who can confirm.
@@ -139,7 +140,7 @@ async function checkAvailability({ checkin, checkout, adults = 2, children = 0 }
 async function runTool(c, cards) {
   if (c.name === 'check_availability') return checkAvailability(c.input);
   if (c.name === 'booking_link') { const r = bookingLink(c.input); if (r.url) cards.push({ title: 'Booking.com', subtitle: `${c.input.checkin} → ${c.input.checkout} · ${r.nights} night(s)`, image: 'https://wiengketheritage.com/img/front.jpg', url: r.url, book: true }); return r; }
-  if (c.name === 'show_cards') { const x = pickCards(c.input); cards.push(...x); return { shown: x.map(k => k.title), note: 'Cards are displayed to the guest BELOW your message (never say above). Any text you wrote before this call was NOT shown. Now write the actual answer to the guest\'s question in the guest\'s own language (1-2 sentences); do not list the cards again.' }; }
+  if (c.name === 'show_cards') { const x = pickCards(c.input); cards.push(...x); return { shown: x.map(k => k.title), note: 'Cards are displayed to the guest BELOW your message (never say above). Any text you wrote before this call was NOT shown. Now write the actual answer to every question the guest asked in the guest\'s own language (1-2 sentences); do not list the cards again.' }; }
   if (c.name === 'walking_route') { const L = CARDS[c.input.lang] || CARDS.en; (c.input.stops || []).map(i => L.sights[i]).filter(Boolean).slice(0, 8).forEach((p, k) => cards.push({ ...p, title: `${k + 1}. ${p.title}` })); const r = routeCard(c.input); if (r) cards.push(r); return r ? { shown: r.subtitle, url: r.url, note: 'Route card shown; briefly describe the walk order and rough total time from the sights walking times.' } : { error: 'no stops' }; }
   return { error: 'unknown tool' };
 }

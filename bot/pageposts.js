@@ -1,0 +1,244 @@
+// Facebook page post scheduler: /posts (staff only, opened with POSTS_KEY).
+// Nothing is sent to Facebook until someone presses a button on that page.
+// Content: posts/<YYYY-MM-DD>/ post.json { title, time (Bangkok) }, caption.txt, 01.jpg, 02.jpg, ...
+// The page itself is the only record of what is scheduled or published, so a server restart loses nothing.
+// Env: POSTS_KEY, FB_PAGE_TOKEN, FB_APP_SECRET, (optional) FB_APP_ID, PUBLIC_BASE_URL
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const GRAPH_VERSION = 'v25.0';
+const GRAPH = `https://graph.facebook.com/${GRAPH_VERSION}`;
+const DIR = path.join(__dirname, 'posts');
+const BASE = (process.env.PUBLIC_BASE_URL || 'https://wiengket-bot.onrender.com').replace(/\/$/, '');
+const REDIRECT = `${BASE}/posts/connected`;
+const NEED = ['pages_manage_posts', 'pages_read_engagement'];
+const MIN_AHEAD = 11 * 60e3, MAX_AHEAD = 29 * 864e5; // Facebook accepts 10 minutes to about 30 days ahead
+const YEAR = 365 * 86400;
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const thTime = ms => new Date(ms).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' น.';
+const parseThai = s => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s || '') ? Date.parse(`${s}:00+07:00`) : NaN;
+const same = (a, b) => { const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || '')); return x.length > 0 && x.length === y.length && crypto.timingSafeEqual(x, y); };
+
+function loadPosts() {
+  let ids = [];
+  try { ids = fs.readdirSync(DIR).filter(d => /^[\w-]+$/.test(d)).sort(); } catch {}
+  return ids.map(id => ({
+    id, ...JSON.parse(fs.readFileSync(path.join(DIR, id, 'post.json'), 'utf8')),
+    caption: fs.readFileSync(path.join(DIR, id, 'caption.txt'), 'utf8').trim(),
+    photos: fs.readdirSync(path.join(DIR, id)).filter(f => /^\d+\.jpg$/.test(f)).sort()
+  }));
+}
+
+// ---- Graph API
+class GraphError extends Error {}
+async function graph(p, { method = 'GET', query = {}, body, token } = {}) {
+  const q = new URLSearchParams(query).toString();
+  const r = await fetch(`${GRAPH}/${p}${q ? '?' + q : ''}`, { method, body, headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(60000) });
+  const j = await r.json();
+  if (j && j.error) throw new GraphError(`${j.error.message} (code ${j.error.code ?? '-'})`);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return j;
+}
+let appIdCache = '';
+async function appId() {
+  return appIdCache ||= process.env.FB_APP_ID || (await graph('app', { token: process.env.FB_PAGE_TOKEN })).id;
+}
+// ok: token can publish as the page
+async function checkAccess(token) {
+  if (!token) return { ok: false, error: 'ยังไม่มี FB_PAGE_TOKEN ใน Render' };
+  if (!process.env.FB_APP_SECRET) return { ok: false, error: 'ยังไม่มี FB_APP_SECRET ใน Render' };
+  try {
+    const { data: d = {} } = await graph('debug_token', { query: { input_token: token }, token: `${await appId()}|${process.env.FB_APP_SECRET}` });
+    if (!d.is_valid) return { ok: false, error: 'สิทธิ์เดิมหมดอายุแล้ว กดเชื่อมเพจใหม่' };
+    const missing = NEED.filter(s => !(d.scopes || []).includes(s));
+    if (missing.length) return { ok: false, error: 'ยังไม่ได้อนุญาตให้บอทโพสต์ กดเชื่อมเพจก่อน' };
+    return d.type && d.type !== 'PAGE' ? { ok: false, error: 'ต้องใช้สิทธิ์ของเพจ กดเชื่อมเพจใหม่' } : { ok: true };
+  } catch (e) { return { ok: false, error: `ตรวจสิทธิ์กับ Facebook ไม่ได้: ${e.message}` }; }
+}
+
+// Scheduled posts plus posts already live since `since` (ms), read fresh from the page.
+async function onPage(token, since) {
+  const out = [];
+  for (const [edge, field, live] of [['scheduled_posts', 'scheduled_publish_time', false], ['published_posts', 'created_time', true]]) {
+    let after = '', n = 0;
+    do {
+      const j = await graph(`me/${edge}`, { token, query: { fields: `id,message,${field}`, limit: '50', ...(live && { since: String(Math.floor(since / 1000)) }), ...(after && { after }) } });
+      for (const p of j.data || []) {
+        const t = p[field];
+        out.push({ id: p.id, message: p.message || '', live, time: Number(t) ? Number(t) * 1000 : Date.parse(t) });
+      }
+      after = j.paging && j.paging.next && j.paging.cursors ? j.paging.cursors.after || '' : '';
+    } while (after && ++n < 10);
+  }
+  return out;
+}
+const firstLine = s => String(s || '').replace(/^\uFEFF/, '').trim().split('\n')[0].replace(/\s+/g, ' ').trim();
+// Same post = same first caption line, or anything already waiting at the planned minute.
+const findOn = (post, list) => list.find(x => firstLine(x.message) && firstLine(x.message) === firstLine(post.caption))
+  || list.find(x => !x.live && Math.abs(x.time - parseThai(post.time)) < 5 * 60e3);
+const sinceOf = posts => Math.min(Date.now(), ...posts.map(p => parseThai(p.time))) - 3 * 864e5;
+
+const busy = new Set();
+const unsure = new Map(); // post id -> until when a repeat is refused, after Facebook gave no answer
+async function schedulePost(id, timeMs, token) {
+  const posts = loadPosts(), post = posts.find(p => p.id === id);
+  if (!post || !post.photos.length) throw new Error('ไม่พบโพสต์นี้');
+  const ahead = timeMs - Date.now();
+  if (!(ahead >= MIN_AHEAD)) throw new Error('เวลาต้องล่วงหน้าอย่างน้อย 11 นาที');
+  if (ahead > MAX_AHEAD) throw new Error('Facebook ให้ตั้งล่วงหน้าได้ไม่เกิน 29 วัน');
+  if (busy.has(id)) throw new Error('กำลังตั้งเวลาโพสต์นี้อยู่ รอสักครู่');
+  if (unsure.get(id) > Date.now()) throw new Error('ครั้งก่อน Facebook ไม่ตอบ รอ 10 นาทีแล้วเปิดหน้านี้ใหม่เพื่อดูว่าโพสต์ขึ้นหรือยัง');
+  busy.add(id);
+  try {
+    const list = await onPage(token, sinceOf(posts));
+    if (findOn(post, list)) throw new Error('โพสต์นี้อยู่ในเพจแล้ว จึงไม่ตั้งซ้ำ');
+    if (list.some(x => !x.live && Math.abs(x.time - timeMs) < 5 * 60e3)) throw new Error('มีโพสต์อื่นตั้งเวลานี้ไว้แล้ว เลือกเวลาอื่น');
+    const media = [];
+    for (const f of post.photos) {
+      const fd = new FormData();
+      fd.set('published', 'false'); fd.set('temporary', 'true');
+      fd.set('source', new Blob([await fs.promises.readFile(path.join(DIR, id, f))], { type: 'image/jpeg' }), f);
+      media.push((await graph('me/photos', { method: 'POST', body: fd, token })).id);
+    }
+    const body = new URLSearchParams({ message: post.caption, published: 'false', scheduled_publish_time: String(Math.floor(timeMs / 1000)), unpublished_content_type: 'SCHEDULED' });
+    media.forEach((m, i) => body.set(`attached_media[${i}]`, JSON.stringify({ media_fbid: m })));
+    try { await graph('me/feed', { method: 'POST', body, token }); }
+    catch (e) {
+      if (e instanceof GraphError) throw e;
+      unsure.set(id, Date.now() + 10 * 60e3);
+      throw new Error('ส่งแล้วแต่ Facebook ไม่ตอบ รอ 10 นาทีแล้วเปิดหน้านี้ใหม่เพื่อดูว่าโพสต์ขึ้นหรือยัง');
+    }
+  } finally { busy.delete(id); }
+}
+// Only a post of ours that is still waiting can be removed; live posts are never touched.
+async function cancelPost(id, token) {
+  const posts = loadPosts(), post = posts.find(p => p.id === id);
+  const on = post && findOn(post, await onPage(token, sinceOf(posts)));
+  if (!on || on.live) throw new Error('ไม่พบโพสต์นี้ในรายการที่ตั้งเวลาไว้');
+  if (firstLine(on.message) !== firstLine(post.caption)) throw new Error('โพสต์ที่ตั้งเวลานี้ไว้เป็นคนละเรื่อง ยกเลิกใน Business Suite แทน');
+  await graph(on.id, { method: 'DELETE', token });
+}
+
+// ---- staff session and page token, both kept in HttpOnly cookies (the free server has no disk)
+const session = () => crypto.createHmac('sha256', process.env.POSTS_KEY).update('wiengket-posts-session').digest('hex');
+const cipherKey = () => crypto.createHash('sha256').update(`posts-token|${process.env.POSTS_KEY}|${process.env.FB_APP_SECRET}`).digest();
+function seal(text) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', cipherKey(), iv);
+  const enc = Buffer.concat([c.update(text, 'utf8'), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64url');
+}
+function unseal(s) {
+  try {
+    const b = Buffer.from(s || '', 'base64url'), d = crypto.createDecipheriv('aes-256-gcm', cipherKey(), b.subarray(0, 12), { authTagLength: 16 });
+    d.setAuthTag(b.subarray(12, 28));
+    return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8');
+  } catch { return ''; }
+}
+const cookies = req => Object.fromEntries((req.headers.cookie || '').split(';').map(c => c.trim().split('=')).filter(p => p.length === 2));
+const cookie = (name, value, age) => `${name}=${value}; Max-Age=${age}; Path=/posts; HttpOnly; Secure; SameSite=Lax`;
+
+async function finishConnect(code) {
+  const app = { client_id: await appId(), client_secret: process.env.FB_APP_SECRET };
+  const exchange = async o => {
+    const j = await (await fetch(`${GRAPH}/oauth/access_token`, { method: 'POST', body: new URLSearchParams({ ...app, ...o }), signal: AbortSignal.timeout(20000) })).json();
+    if (!j.access_token) throw new Error(`Facebook ไม่ให้สิทธิ์: ${(j.error && j.error.message) || 'ไม่ทราบสาเหตุ'}`);
+    return j.access_token;
+  };
+  const short = await exchange({ redirect_uri: REDIRECT, code });
+  const long = await exchange({ grant_type: 'fb_exchange_token', fb_exchange_token: short });
+  // only the page the chat bot already answers for
+  const mine = await graph('me', { query: { fields: 'id,name' }, token: process.env.FB_PAGE_TOKEN });
+  const pg = await graph(mine.id, { query: { fields: 'access_token' }, token: long }).catch(() => null);
+  if (!pg || !pg.access_token) throw new Error(`บัญชีนี้ยังไม่ได้เลือกเพจ ${mine.name} หรือไม่ได้ดูแลเพจ กดเชื่อมเพจใหม่แล้วเลือกเพจนี้`);
+  const acc = await checkAccess(pg.access_token);
+  if (!acc.ok) throw new Error(acc.error);
+  return pg.access_token;
+}
+
+// ---- HTML
+const STYLE = `*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#f4eee3;color:#2b2620;line-height:1.55}header{background:#1f3a31;color:#fff;padding:16px}h1{font-size:20px;margin:0;max-width:616px;margin:auto}main{max-width:640px;margin:auto;padding:12px}
+.box,.p{background:#faf6ee;border-radius:12px;padding:14px;margin-bottom:14px;overflow-wrap:anywhere}.warn{background:#fbe6b8}.ok{background:#dcebe2}h2{font-size:18px;margin:0 0 8px}.ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}.ph img{width:100%;max-height:420px;object-fit:contain;display:block}
+details{margin:10px 0}summary{cursor:pointer;padding:6px 0}pre{white-space:pre-wrap;font:inherit;margin:8px 0}input,button{font:inherit;font-size:16px;padding:12px;border-radius:8px;width:100%}input{border:1px solid #6f6558;margin:4px 0 10px;background:#fff}button{border:0;background:#1f3a31;color:#fff;font-weight:600;cursor:pointer}button:disabled{background:#8d948f;cursor:default}button.alt{background:#fff;color:#7a3f2a;border:1px solid #7a3f2a}`;
+const html = body => `<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ตั้งเวลาโพสต์ Wiengket Heritage</title><style>${STYLE}</style><header><h1>ตั้งเวลาโพสต์ Facebook · Wiengket Heritage</h1></header><main>${body}</main></html>`;
+const loginPage = msg => html(`${msg ? `<div class="box warn">${esc(msg)}</div>` : ''}<form class="box" method="post" action="/posts/login"><label>รหัสเข้าใช้งาน<input type="password" name="key" autocomplete="current-password" required autofocus></label><button>เข้าใช้งาน</button></form>`);
+
+async function mainPage(token, msg, good) {
+  const posts = loadPosts(), acc = await checkAccess(token);
+  let list = null, err = acc.ok ? '' : acc.error;
+  if (acc.ok) try { list = await onPage(token, sinceOf(posts)); } catch (e) { err = `อ่านรายการโพสต์ในเพจไม่ได้: ${e.message}`; }
+  const ready = !!list;
+  let waiting = 0;
+  const card = p => {
+    const t = parseThai(p.time), on = ready && findOn(p, list);
+    const view = `<h2>${esc(p.title)}</h2><div class="ph">${p.photos.map(f => `<img loading="lazy" alt="" src="/posts/img/${p.id}/${f}">`).join('')}</div><details><summary>อ่านแคปชัน</summary><pre>${esc(p.caption)}</pre></details>`;
+    if (on) {
+      const ours = firstLine(on.message) === firstLine(p.caption);
+      return `<div class="p">${view}<div class="box ok">${on.live ? 'ขึ้นเพจแล้ว' : 'ตั้งเวลาแล้ว'} ${esc(thTime(on.time))}${ours ? '' : `<br>แต่เป็นโพสต์อื่น: "${esc(firstLine(on.message).slice(0, 80))}"`}</div>${on.live || !ours ? '' : `<form method="post" action="/posts/${p.id}/cancel" onsubmit="return confirm('ยกเลิกเวลาโพสต์นี้?')"><button class="alt">ยกเลิกเวลาโพสต์นี้</button></form>`}</div>`;
+    }
+    const inWindow = t - Date.now() >= MIN_AHEAD && t - Date.now() <= MAX_AHEAD;
+    if (inWindow) waiting++;
+    return `<div class="p">${view}<form method="post" action="/posts/${p.id}"${inWindow ? ' data-all' : ''} onsubmit="this.querySelector('button').disabled=true"><label>วันเวลาโพสต์ (เวลาไทย)<input type="datetime-local" name="time" value="${esc(p.time)}" required></label>${t - Date.now() < MIN_AHEAD ? '<p>เลยเวลาที่วางไว้แล้ว เลือกเวลาใหม่ก่อนกด</p>' : t - Date.now() > MAX_AHEAD ? `<p>ตั้งได้ตั้งแต่ ${esc(thTime(t - MAX_AHEAD))}</p>` : ''}<button${ready ? '' : ' disabled'}>ตั้งเวลาโพสต์นี้</button></form></div>`;
+  };
+  const cards = posts.map(card).join('');
+  const connect = ready ? '' : `<form class="box" method="post" action="/posts/connect">เข้า Facebook ด้วยบัญชีผู้ดูแลเพจโรงแรม เลือกเพจ Wiengket Heritage แล้วกดอนุญาต<button style="margin-top:10px">เชื่อมเพจ Facebook</button></form>`;
+  const all = ready && waiting ? `<div class="box" id="all"><button type="button">ตั้งเวลาทั้ง ${waiting} โพสต์ตามเวลาที่แสดง</button><p aria-live="polite"></p></div><script>(()=>{const box=document.getElementById('all'),b=box.querySelector('button'),out=box.querySelector('p');b.onclick=async()=>{const fs=[...document.querySelectorAll('form[data-all]')];if(!confirm('ตั้งเวลา '+fs.length+' โพสต์ลงเพจ?'))return;b.disabled=true;let ok=0,bad=[];for(const f of fs){const t=f.closest('.p').querySelector('h2').textContent;out.textContent='กำลังตั้ง '+t+' ('+(ok+bad.length+1)+'/'+fs.length+') อย่าเพิ่งปิดหน้านี้';f.querySelector('button').disabled=true;try{const r=await fetch(f.action,{method:'POST',headers:{accept:'application/json'},body:new URLSearchParams(new FormData(f))});const j=await r.json();if(j.ok)ok++;else bad.push(t+': '+j.error)}catch{bad.push(t+': ไม่ได้รับคำตอบ')}}out.textContent='ตั้งเวลาแล้ว '+ok+' จาก '+fs.length+' โพสต์ '+bad.join(' · ')+' ';const a=document.createElement('a');a.href='/posts';a.textContent='โหลดหน้าใหม่เพื่อดูผล';out.append(a)}})()</script>` : '';
+  return html(`${msg ? `<div class="box ${good ? 'ok' : 'warn'}">${esc(msg)}</div>` : ''}${ready ? '<div class="box ok">เชื่อมเพจแล้ว สถานะด้านล่างอ่านจากเพจจริง</div>' : `<div class="box warn">ยังตั้งเวลาไม่ได้: ${esc(err)}</div>`}${connect}${all}${cards}`);
+}
+
+// ---- routes; returns true when the request was for /posts
+const tries = [];
+async function handle(req, res, url, readBody) {
+  const p = url.pathname;
+  if (p !== '/posts' && !p.startsWith('/posts/')) return false;
+  const send = (code, body, headers = {}) => { res.writeHead(code, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'same-origin', 'x-frame-options': 'DENY', ...headers }); res.end(body); return true; };
+  if (!process.env.POSTS_KEY) return send(503, html('<div class="box warn">ยังไม่ได้ใส่ POSTS_KEY ใน Render</div>'));
+  const jar = cookies(req), post = req.method === 'POST';
+
+  if (post && p === '/posts/login') {
+    const now = Date.now();
+    while (tries.length && now - tries[0] > 10 * 60e3) tries.shift();
+    if (tries.length >= 10) return send(429, loginPage('ใส่รหัสผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่'));
+    if (!same(new URLSearchParams(await readBody(req)).get('key'), process.env.POSTS_KEY)) { tries.push(now); return send(403, loginPage('รหัสไม่ถูกต้อง')); }
+    return send(303, '', { location: '/posts', 'set-cookie': cookie('wk_s', session(), YEAR) });
+  }
+  if (!same(jar.wk_s, session())) return send(p === '/posts' ? 200 : 403, loginPage(''));
+
+  const token = unseal(jar.wk_t) || process.env.FB_PAGE_TOKEN || '';
+  let m;
+  if (!post && p === '/posts') return send(200, await mainPage(token));
+  if (!post && (m = p.match(/^\/posts\/img\/([\w-]+)\/(\d+\.jpg)$/))) {
+    const file = path.join(DIR, m[1], m[2]);
+    if (!fs.existsSync(file)) return send(404, '');
+    return send(200, await fs.promises.readFile(file), { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=300' });
+  }
+  if (post && p === '/posts/connect') {
+    try {
+      const state = crypto.randomBytes(24).toString('hex');
+      const q = new URLSearchParams({ client_id: await appId(), redirect_uri: REDIRECT, state, response_type: 'code', scope: ['pages_show_list', ...NEED].join(','), auth_type: 'rerequest' });
+      return send(303, '', { location: `https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth?${q}`, 'set-cookie': cookie('wk_o', state, 900) });
+    } catch (e) { return send(400, await mainPage(token, `เชื่อมเพจไม่ได้: ${e.message}`)); }
+  }
+  if (!post && p === '/posts/connected') {
+    const drop = cookie('wk_o', '', 0);
+    try {
+      if (!same(url.searchParams.get('state'), jar.wk_o)) throw new Error('หมดเวลาหรือเปิดคนละเบราว์เซอร์ กดเชื่อมเพจใหม่');
+      if (!url.searchParams.get('code')) throw new Error('ยังไม่ได้กดอนุญาตใน Facebook');
+      const t = await finishConnect(url.searchParams.get('code'));
+      return send(303, '', { location: '/posts', 'set-cookie': [drop, cookie('wk_t', seal(t), YEAR)] });
+    } catch (e) { return send(400, await mainPage(token, e.message), { 'set-cookie': drop }); }
+  }
+  if (post && (m = p.match(/^\/posts\/([\w-]+?)(\/cancel)?$/))) {
+    let ok = true, msg = m[2] ? 'ยกเลิกเวลาโพสต์แล้ว' : 'ตั้งเวลาแล้ว';
+    try {
+      if (m[2]) await cancelPost(m[1], token);
+      else await schedulePost(m[1], parseThai(new URLSearchParams(await readBody(req)).get('time')), token);
+    } catch (e) { ok = false; msg = e.message; }
+    if (/json/.test(req.headers.accept || '')) return send(ok ? 200 : 400, JSON.stringify(ok ? { ok } : { ok, error: msg }), { 'content-type': 'application/json' });
+    return send(ok ? 200 : 400, await mainPage(token, msg, ok));
+  }
+  return send(404, '');
+}
+
+module.exports = { handle, loadPosts, parseThai };

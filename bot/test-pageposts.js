@@ -1,0 +1,118 @@
+// Offline test of the post scheduler with a fake Facebook: npm test
+const assert = require('assert/strict');
+const http = require('http');
+Object.assign(process.env, { POSTS_KEY: 'k', FB_PAGE_TOKEN: 'CHAT_TOKEN', FB_APP_SECRET: 'APPSECRET' });
+delete process.env.FB_APP_ID;
+const real = globalThis.fetch;
+let calls = [], scheduled = [], published = [], feed = 'ok', canPost = new Set(['PAGE_TOKEN']);
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status });
+globalThis.fetch = async (u, o = {}) => {
+  u = new URL(String(u)); if (u.hostname === '127.0.0.1') return real(u, o);
+  const m = o.method || 'GET', p = u.pathname.replace(/^\/v[\d.]+\//, ''), auth = (o.headers?.authorization || '').slice(7);
+  calls.push({ m, p, body: o.body, auth });
+  if (p === 'app') return json({ id: '42' });
+  if (p === 'debug_token') return json({ data: { is_valid: true, type: 'PAGE', scopes: canPost.has(u.searchParams.get('input_token')) ? ['pages_manage_posts', 'pages_read_engagement'] : ['pages_messaging'] } });
+  if (p === 'oauth/access_token') return json({ access_token: o.body.get('grant_type') ? 'LONG' : 'SHORT' });
+  if (p === 'me') return json({ id: '7', name: 'Wiengket' });
+  if (p === '7') return json({ id: '7', access_token: 'PAGE_TOKEN' });
+  if (p === 'me/scheduled_posts') return json({ data: scheduled });
+  if (p === 'me/published_posts') return json({ data: published });
+  if (p === 'me/photos') return json({ id: 'ph' + calls.length });
+  if (p === 'me/feed') {
+    if (feed === 'drop') throw new TypeError('fetch failed');
+    if (feed === 'deny') return json({ error: { message: 'no permission', code: 200 } }, 403);
+    scheduled.push({ id: 's' + calls.length, message: o.body.get('message'), scheduled_publish_time: +o.body.get('scheduled_publish_time') });
+    return json({ id: scheduled.at(-1).id });
+  }
+  if (m === 'DELETE') { scheduled = scheduled.filter(s => s.id !== p); return json({ success: true }); }
+  throw new Error(`unexpected ${m} ${p}`);
+};
+const { handle, loadPosts, parseThai } = require('./pageposts');
+const body = req => new Promise(r => { let d = ''; req.on('data', c => d += c); req.on('end', () => r(d)); });
+const writes = () => calls.filter(c => c.m !== 'GET' && c.p !== 'oauth/access_token').map(c => `${c.m} ${c.p}`);
+const now0 = Date.now, setNow = s => { Date.now = () => parseThai(s); };
+
+(async () => {
+  const posts = loadPosts();
+  assert.ok(posts.length > 0);
+  const firsts = new Set();
+  for (const p of posts) {
+    assert.ok(p.title && p.caption && p.photos.length && parseThai(p.time) > 0, p.id);
+    assert.ok(p.time.startsWith(p.id) && !p.caption.includes('====='), p.id);
+    firsts.add(p.caption.split('\n')[0]);
+  }
+  assert.equal(firsts.size, posts.length, 'first caption lines must be unique: they identify posts on the page');
+
+  const srv = http.createServer(async (q, r) => { if (!await handle(q, r, new URL(q.url, 'http://x'), body)) { r.statusCode = 418; r.end(); } }).listen(0, '127.0.0.1');
+  await new Promise(r => srv.once('listening', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  let jar = {};
+  const go = async (p, o, headers = {}) => {
+    const r = await fetch(base + p, { redirect: 'manual', ...(o && { method: 'POST', body: new URLSearchParams(o) }), headers: { cookie: Object.entries(jar).map(e => e.join('=')).join('; '), ...headers } });
+    for (const c of r.headers.getSetCookie()) { assert.match(c, /HttpOnly; Secure; SameSite=Lax/); const [k, v] = c.split(';')[0].split('='); jar[k] = v; }
+    return { status: r.status, loc: r.headers.get('location'), text: await r.text() };
+  };
+  const [a, b, c] = posts.slice(2);
+  setNow(posts[1].id + 'T08:00');
+
+  // other routes untouched; nothing works without the key
+  assert.equal((await go('/health')).status, 418);
+  assert.match((await go('/posts')).text, /รหัสเข้าใช้งาน/);
+  for (const [p, o] of [[`/posts/${a.id}`, { time: a.time }], [`/posts/${a.id}/cancel`, {}], ['/posts/connect', {}], ['/posts/connected?state=x&code=y'], [`/posts/img/${a.id}/01.jpg`]]) assert.equal((await go(p, o)).status, 403, p);
+  assert.equal((await go('/posts/login', { key: 'x' })).status, 403);
+  assert.equal(calls.length, 0);
+  assert.equal((await go('/posts/login', { key: 'k' })).status, 303);
+
+  // chat token lacks posting rights, so buttons are off until the page is connected
+  let r = await go('/posts');
+  assert.match(r.text, /ยังตั้งเวลาไม่ได้/); assert.ok(!r.text.includes('id="all"')); assert.ok(!/CHAT_TOKEN|APPSECRET/.test(r.text));
+  assert.equal((await go('/posts/connected?state=x&code=y')).status, 400);
+  r = await go('/posts/connect', {});
+  const u = new URL(r.loc);
+  assert.equal(u.searchParams.get('client_id'), '42'); assert.equal(u.searchParams.get('redirect_uri'), 'https://wiengket-bot.onrender.com/posts/connected');
+  r = await go(`/posts/connected?state=${u.searchParams.get('state')}&code=y`);
+  assert.equal(r.status, 303); assert.ok(!jar.wk_t.includes('PAGE_TOKEN'));
+  r = await go('/posts');
+  assert.match(r.text, /เชื่อมเพจแล้ว/); assert.ok(r.text.includes(`ตั้งเวลาทั้ง ${posts.length - 1} โพสต์`)); assert.ok(!r.text.includes('PAGE_TOKEN'));
+  if (process.env.PP_HTML) require('fs').writeFileSync(process.env.PP_HTML, r.text.replaceAll('/posts/img/', __dirname + '/posts/'));
+  assert.deepEqual(writes(), []); // opening the page never posts
+  assert.equal((await go(`/posts/img/${a.id}/01.jpg`)).status, 200);
+  assert.equal((await go('/posts/img/..%2f..%2fx/01.jpg')).status, 404);
+
+  // schedule, at the right time with the right text, once only even when pressed twice at once
+  const js = { accept: 'application/json' };
+  const two = await Promise.all([go(`/posts/${a.id}`, { time: a.time }, js), go(`/posts/${a.id}`, { time: a.time }, js)]);
+  assert.deepEqual(two.map(x => x.status).sort(), [200, 400]);
+  assert.equal(scheduled.length, 1); assert.equal(scheduled[0].message, a.caption); assert.equal(scheduled[0].scheduled_publish_time, parseThai(a.time) / 1000);
+  assert.deepEqual(writes(), [...a.photos.map(() => 'POST me/photos'), 'POST me/feed']);
+  assert.ok(calls.filter(x => x.p === 'me/feed').every(x => x.auth === 'PAGE_TOKEN'));
+  r = await go(`/posts/${a.id}`, { time: a.time }, js); assert.match(r.text, /ไม่ตั้งซ้ำ/);
+
+  // posts made by hand on the page count too, scheduled or live
+  scheduled.push({ id: 'hand', message: b.caption + ' edited', scheduled_publish_time: parseThai(b.time) / 1000 + 7200 });
+  assert.match((await go(`/posts/${b.id}`, { time: b.time }, js)).text, /ไม่ตั้งซ้ำ/);
+  published = [{ id: 'live', message: c.caption, created_time: '2026-12-26T03:00:00+0000' }];
+  assert.match((await go(`/posts/${c.id}`, { time: c.time }, js)).text, /ไม่ตั้งซ้ำ/);
+  assert.equal((await go(`/posts/${c.id}/cancel`, {}, js)).status, 400); // live posts are never deleted
+  published = [];
+  // another post already waiting at that minute
+  assert.match((await go(`/posts/${c.id}`, { time: a.time }, js)).text, /เลือกเวลาอื่น/);
+
+  // cancel, then schedule again
+  assert.equal((await go(`/posts/${a.id}/cancel`, {}, js)).status, 200); assert.ok(!scheduled.some(s => s.message === a.caption)); assert.ok(scheduled.some(s => s.id === 'hand'));
+  assert.equal((await go(`/posts/${a.id}`, { time: a.time }, js)).status, 200);
+
+  // bad times
+  for (const t of ['x', posts[1].id + 'T08:05', '2027-06-01T10:00']) assert.equal((await go(`/posts/${c.id}`, { time: t }, js)).status, 400);
+
+  // refused: may retry. No answer: no second try, so no double post
+  feed = 'deny'; assert.match((await go(`/posts/${c.id}`, { time: c.time }, js)).text, /no permission/);
+  feed = 'drop'; assert.match((await go(`/posts/${c.id}`, { time: c.time }, js)).text, /ไม่ตอบ/);
+  feed = 'ok'; calls = []; assert.match((await go(`/posts/${c.id}`, { time: c.time }, js)).text, /รอ 10 นาที/); assert.deepEqual(writes(), []);
+
+  // tampered token cookie falls back to the chat token, which cannot post
+  jar.wk_t = jar.wk_t.slice(0, -4) + 'AAAA'; assert.match((await go('/posts')).text, /ยังตั้งเวลาไม่ได้/);
+  // login guessing is limited
+  jar = {}; let last; for (let i = 0; i < 12; i++) last = await go('/posts/login', { key: 'no' }); assert.equal(last.status, 429);
+  Date.now = now0; srv.close(); console.log('page posts: all checks passed'); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

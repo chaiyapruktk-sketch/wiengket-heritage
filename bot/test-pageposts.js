@@ -77,6 +77,8 @@ const now0 = Date.now, setNow = s => { Date.now = () => parseThai(s); };
   const inRange = posts.filter(p => { const d = parseThai(p.time) - Date.now(); return d > 11 * 60e3 && d < 29 * 864e5; }).length;
   assert.ok(inRange > 0 && inRange < posts.length - 1);
   assert.match(r.text, /เชื่อมเพจแล้ว/); assert.ok(r.text.includes(`ตั้งเวลาทั้ง ${inRange} โพสต์`)); assert.ok(!r.text.includes('PAGE_TOKEN'));
+  const far = posts.at(-1).id; // too far ahead: no button that can only fail
+  assert.ok(!r.text.includes(`action="/posts/${far}"`)); assert.match(r.text, /ยังตั้งไม่ได้ Facebook/);
   if (process.env.PP_HTML) require('fs').writeFileSync(process.env.PP_HTML, r.text.replaceAll('/posts/img/', __dirname + '/posts/'));
   assert.deepEqual(writes(), []); // opening the page never posts
   assert.equal((await go(`/posts/img/${a.id}/01.jpg`)).status, 200);

@@ -1,8 +1,10 @@
 // Wiengket Heritage chatbot: website widget + Facebook Messenger, powered by Claude Haiku.
 // Env: ANTHROPIC_API_KEY, FB_PAGE_TOKEN, FB_VERIFY_TOKEN, (optional) MODEL, ALLOW_ORIGIN
+// Facebook post scheduler at /posts: see pageposts.js (needs POSTS_KEY)
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const pagePosts = require('./pageposts');
 
 const MODEL = process.env.MODEL || 'claude-haiku-5-5';
 const ALLOW = (process.env.ALLOW_ORIGIN || 'https://wiengketheritage.com,https://www.wiengketheritage.com').split(',');
@@ -242,6 +244,7 @@ http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return res.end();
   try {
     if (url.pathname === '/health') return res.end('ok');
+    if (await pagePosts.handle(req, res, url, body)) return;
     if (url.pathname === '/avail-test') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify(await checkAvailability({ checkin: url.searchParams.get('in'), checkout: url.searchParams.get('out'), adults: +url.searchParams.get('a') || 2 }))); }
     if (url.pathname === '/chat' && req.method === 'POST') {
       const ip = (req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket.remoteAddress;

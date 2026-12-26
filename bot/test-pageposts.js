@@ -73,7 +73,10 @@ const now0 = Date.now, setNow = s => { Date.now = () => parseThai(s); };
   r = await go(`/posts/connected?state=${u.searchParams.get('state')}&code=y`);
   assert.equal(r.status, 303); assert.ok(!jar.wk_t.includes('PAGE_TOKEN'));
   r = await go('/posts');
-  assert.match(r.text, /เชื่อมเพจแล้ว/); assert.ok(r.text.includes(`ตั้งเวลาทั้ง ${posts.length - 1} โพสต์`)); assert.ok(!r.text.includes('PAGE_TOKEN'));
+  // Facebook takes at most 29 days ahead, so later posts wait for another round
+  const inRange = posts.filter(p => { const d = parseThai(p.time) - Date.now(); return d > 11 * 60e3 && d < 29 * 864e5; }).length;
+  assert.ok(inRange > 0 && inRange < posts.length - 1);
+  assert.match(r.text, /เชื่อมเพจแล้ว/); assert.ok(r.text.includes(`ตั้งเวลาทั้ง ${inRange} โพสต์`)); assert.ok(!r.text.includes('PAGE_TOKEN'));
   if (process.env.PP_HTML) require('fs').writeFileSync(process.env.PP_HTML, r.text.replaceAll('/posts/img/', __dirname + '/posts/'));
   assert.deepEqual(writes(), []); // opening the page never posts
   assert.equal((await go(`/posts/img/${a.id}/01.jpg`)).status, 200);

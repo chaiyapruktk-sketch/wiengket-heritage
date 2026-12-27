@@ -2,7 +2,9 @@
 // Nothing is sent to Facebook until someone presses a button on that page.
 // Content: posts/<YYYY-MM-DD>/ post.json { title, time (Bangkok) }, caption.txt, 01.jpg, 02.jpg, ...
 // The page itself is the only record of what is scheduled or published, so a server restart loses nothing.
-// Env: POSTS_KEY, FB_PAGE_TOKEN, FB_APP_SECRET, (optional) FB_APP_ID, PUBLIC_BASE_URL
+// Posts beyond Facebook's limit can be approved in advance: POSTS_QUEUE holds that approval, and
+// .github/workflows/post-queue.yml calls POST /posts/run every day to schedule those that came within range.
+// Env: POSTS_KEY, FB_PAGE_TOKEN, FB_APP_SECRET, (optional) POSTS_QUEUE, FB_APP_ID, PUBLIC_BASE_URL
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -14,6 +16,7 @@ const BASE = (process.env.PUBLIC_BASE_URL || 'https://wiengket-bot.onrender.com'
 const REDIRECT = `${BASE}/posts/connected`;
 const NEED = ['pages_manage_posts', 'pages_read_engagement'];
 const MIN_AHEAD = 11 * 60e3, MAX_AHEAD = 29 * 864e5; // Facebook accepts 10 minutes to about 30 days ahead
+const QUEUE_DAYS = 7 * 864e5; // the queue schedules a post during the first 7 days it is within range, never later
 const YEAR = 365 * 86400;
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -144,8 +147,49 @@ async function cancelPost(id, token) {
   const posts = loadPosts(), post = posts.find(p => p.id === id);
   const on = post && findOn(post, await onPage(token, sinceOf(posts)));
   if (!on || on.live) throw new Error('ไม่พบโพสต์นี้ในรายการที่ตั้งเวลาไว้');
+  if (inQueue(post, queue()) && autoTime(post)) throw new Error(`โพสต์นี้อยู่ในคิว ถ้ายกเลิกตอนนี้บอทจะตั้งให้ใหม่ ยกเลิกได้ตั้งแต่ ${thTime(parseThai(post.time) - MAX_AHEAD + QUEUE_DAYS)} หรือลบ POSTS_QUEUE ใน Render ก่อน`);
   if (firstLine(on.message) !== firstLine(post.caption)) throw new Error('โพสต์ที่ตั้งเวลานี้ไว้เป็นคนละเรื่อง ยกเลิกใน Business Suite แทน');
   await graph(on.id, { method: 'DELETE', token });
+}
+
+// ---- approved in advance. The free server has no disk, so the approval lives in an env var, encrypted:
+// { t: page token, q: { post id: digest of the approved time, caption and photos } }
+function digest(p) {
+  const h = crypto.createHash('sha256').update(JSON.stringify([p.time, p.caption, p.photos]));
+  for (const f of p.photos) h.update(crypto.createHash('sha256').update(fs.readFileSync(path.join(DIR, p.id, f))).digest());
+  return h.digest('hex').slice(0, 24);
+}
+function queue() {
+  try { const j = JSON.parse(unseal((process.env.POSTS_QUEUE || '').trim())); return j.t && j.q ? j : null; } catch { return null; }
+}
+const inQueue = (p, q) => !!q && Object.hasOwn(q.q, p.id) && q.q[p.id] === digest(p); // edited after approval: out
+const autoTime = p => { const left = parseThai(p.time) - Date.now(); return left <= MAX_AHEAD && left > MAX_AHEAD - QUEUE_DAYS; };
+let lastRun = null, running = null;
+// Safe to call at any time and by anyone: it only schedules what was approved, once, and tells nothing private.
+async function runQueue() {
+  const q = queue();
+  if (!q) return { status: process.env.POSTS_QUEUE ? 500 : 200, text: process.env.POSTS_QUEUE ? 'queue unreadable: approve again on /posts' : 'no queue' };
+  const due = loadPosts().filter(p => autoTime(p) && Object.hasOwn(q.q, p.id));
+  if (!due.length) return { status: 200, text: 'nothing due' };
+  const acc = await checkAccess(q.t);
+  if (!acc.ok) return { status: 500, text: 'no access to the page: connect and approve again on /posts' };
+  const list = await onPage(q.t, sinceOf(loadPosts()));
+  let done = 0, had = 0;
+  const bad = [];
+  for (const p of due) {
+    if (findOn(p, list)) { had++; continue; }
+    if (!inQueue(p, q)) { bad.push(p.id + ' (changed since approval)'); continue; }
+    try { await schedulePost(p.id, parseThai(p.time), q.t); done++; }
+    catch (e) { console.error('queue', p.id, e.message); bad.push(p.id); }
+  }
+  return { status: bad.length ? 500 : 200, text: `scheduled ${done}, already on the page ${had}, failed ${bad.length}${bad.length ? ': ' + bad.join(', ') : ''}` };
+}
+// One run at a time; callers within 10 minutes get the last answer.
+async function runOnce() {
+  if (lastRun && Date.now() - lastRun.at < 10 * 60e3) return lastRun;
+  running ||= runQueue().catch(e => { console.error('queue', e.message); return { status: 500, text: 'Facebook did not answer' }; })
+    .then(x => (lastRun = { ...x, at: Date.now() })).finally(() => { running = null; });
+  return running;
 }
 
 // ---- staff session and page token, both kept in HttpOnly cookies (the free server has no disk)
@@ -191,12 +235,12 @@ details{margin:10px 0}summary{cursor:pointer;padding:6px 0}pre{white-space:pre-w
 const html = body => `<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ตั้งเวลาโพสต์ Wiengket Heritage</title><style>${STYLE}</style><header><h1>ตั้งเวลาโพสต์ Facebook · Wiengket Heritage</h1></header><main>${body}</main></html>`;
 const loginPage = msg => html(`${msg ? `<div class="box warn">${esc(msg)}</div>` : ''}<form class="box" method="post" action="/posts/login"><label>รหัสเข้าใช้งาน<input type="password" name="key" autocomplete="current-password" required autofocus></label><button>เข้าใช้งาน</button></form>`);
 
-async function mainPage(token, msg, good) {
-  const posts = loadPosts(), acc = await checkAccess(token);
+async function mainPage(token, msg, good, extra = '') {
+  const q = queue(), posts = loadPosts(), acc = await checkAccess(token);
   let list = null, err = acc.ok ? '' : acc.error;
   if (acc.ok) try { list = await onPage(token, sinceOf(posts)); } catch (e) { err = `อ่านรายการโพสต์ในเพจไม่ได้: ${e.message}`; }
   const ready = !!list;
-  let waiting = 0, stale = 0, later = 0; // later: beyond Facebook's 29-day limit, for another round
+  let waiting = 0, stale = 0, later = 0, queued = 0; // later: beyond Facebook's 29-day limit, for another round
   const card = p => {
     const t = parseThai(p.time), on = ready && findOn(p, list);
     const view = `<h2>${esc(p.title)}</h2><div class="ph">${p.photos.map(f => `<img loading="lazy" alt="" src="/posts/img/${p.id}/${f}">`).join('')}</div><details><summary>อ่านแคปชัน</summary><pre>${esc(p.caption)}</pre></details>`;
@@ -209,6 +253,7 @@ async function mainPage(token, msg, good) {
     }
     const inWindow = t - Date.now() >= MIN_AHEAD && t - Date.now() <= MAX_AHEAD;
     if (inWindow) waiting++;
+    if (t - Date.now() > MAX_AHEAD && inQueue(p, q)) { later++; queued++; return `<div class="p">${view}<div class="box ok">อยู่ในคิว บอทจะตั้งเวลาให้เองราว ${esc(thTime(t - MAX_AHEAD))}</div></div>`; }
     if (t - Date.now() > MAX_AHEAD) { later++; return `<div class="p">${view}<div class="box warn">ยังตั้งไม่ได้ Facebook ให้ตั้งล่วงหน้าไม่เกิน 29 วัน กลับมาตั้งได้ตั้งแต่ ${esc(thTime(t - MAX_AHEAD))}</div></div>`; }
     return `<div class="p">${view}<form method="post" action="/posts/${p.id}"${inWindow ? ' data-all' : ''} onsubmit="this.querySelector('button').disabled=true"><label>วันเวลาโพสต์ (เวลาไทย)<input type="datetime-local" name="time" value="${esc(p.time)}" required></label>${t - Date.now() < MIN_AHEAD ? '<p>เลยเวลาที่วางไว้แล้ว เลือกเวลาใหม่ก่อนกด</p>' : ''}<button${ready ? '' : ' disabled'}>ตั้งเวลาโพสต์นี้</button></form></div>`;
   };
@@ -217,9 +262,10 @@ async function mainPage(token, msg, good) {
   const bulk = (sel, label, ask, doing, done) => `<div class="box" data-bulk="${sel}" data-ask="${ask}" data-doing="${doing}" data-done="${done}"><button type="button">${label}</button><p aria-live="polite"></p></div>`;
   const all = !ready ? '' : (stale ? bulk('data-old', `เปลี่ยน ${stale} โพสต์ที่เป็นชุดเก่าให้เป็นชุดล่าสุด`, 'เปลี่ยนเป็นชุดล่าสุด', 'กำลังเปลี่ยน', 'เปลี่ยนแล้ว') : '')
     + (waiting ? bulk('data-all', `ตั้งเวลาทั้ง ${waiting} โพสต์ตามเวลาที่แสดง`, 'ตั้งเวลาลงเพจ', 'กำลังตั้ง', 'ตั้งเวลาแล้ว') : '')
-    + (later ? `<div class="box">อีก ${later} โพสต์อยู่เกิน 29 วัน ต้องกลับมาตั้งรอบถัดไป</div>` : '')
+    + (later && queued === later ? `<div class="box ok">อีก ${later} โพสต์อยู่ในคิวแล้ว บอทจะตั้งเวลาให้เองเมื่อเหลือไม่เกิน 29 วัน</div>`
+      : later ? `<form class="box" method="post" action="/posts/queue">อีก ${later} โพสต์อยู่เกิน 29 วัน${queued ? ` อยู่ในคิวแล้ว ${queued} โพสต์` : ''}<button style="margin-top:10px">ให้บอทตั้งทั้ง ${later} โพสต์เองเมื่อถึงกำหนด</button></form>` : '')
     + `<script>(()=>{const boxes=[...document.querySelectorAll('[data-bulk]')];for(const box of boxes){const b=box.querySelector('button'),out=box.querySelector('p'),d=box.dataset;b.onclick=async()=>{const fs=[...document.querySelectorAll('form['+d.bulk+']')];if(!confirm(d.ask+' '+fs.length+' โพสต์?'))return;for(const x of boxes)x.querySelector('button').disabled=true;let ok=0,bad=[];for(const f of fs){const t=f.closest('.p').querySelector('h2').textContent;out.textContent=d.doing+' '+t+' ('+(ok+bad.length+1)+'/'+fs.length+') อย่าเพิ่งปิดหน้านี้';f.querySelector('button').disabled=true;try{const r=await fetch(f.action,{method:'POST',headers:{accept:'application/json'},body:new URLSearchParams(new FormData(f))});const j=await r.json();if(j.ok)ok++;else bad.push(t+': '+j.error)}catch{bad.push(t+': ไม่ได้รับคำตอบ')}}out.textContent=d.done+' '+ok+' จาก '+fs.length+' โพสต์ '+bad.join(' · ')+' ';const a=document.createElement('a');a.href='/posts';a.textContent='โหลดหน้าใหม่เพื่อดูผล';out.append(a)}}})()</script>`;
-  return html(`${msg ? `<div class="box ${good ? 'ok' : 'warn'}">${esc(msg)}</div>` : ''}${ready ? '<div class="box ok">เชื่อมเพจแล้ว สถานะด้านล่างอ่านจากเพจจริง</div>' : `<div class="box warn">ยังตั้งเวลาไม่ได้: ${esc(err)}</div>`}${connect}${all}${cards}`);
+  return html(`${msg ? `<div class="box ${good ? 'ok' : 'warn'}">${esc(msg)}</div>` : ''}${ready ? '<div class="box ok">เชื่อมเพจแล้ว สถานะด้านล่างอ่านจากเพจจริง</div>' : `<div class="box warn">ยังตั้งเวลาไม่ได้: ${esc(err)}</div>`}${extra}${connect}${all}${cards}`);
 }
 
 // ---- routes; returns true when the request was for /posts
@@ -238,6 +284,8 @@ async function handle(req, res, url, readBody) {
     if (!same(new URLSearchParams(await readBody(req)).get('key'), process.env.POSTS_KEY)) { tries.push(now); return send(403, loginPage('รหัสไม่ถูกต้อง')); }
     return send(303, '', { location: '/posts', 'set-cookie': cookie('wk_s', session(), YEAR) });
   }
+  // called daily without a login; see runQueue
+  if (post && p === '/posts/run') { const x = await runOnce(); return send(x.status, x.text, { 'content-type': 'text/plain; charset=utf-8' }); }
   if (!same(jar.wk_s, session())) return send(p === '/posts' ? 200 : 403, loginPage(''));
 
   const token = unseal(jar.wk_t) || process.env.FB_PAGE_TOKEN || '';
@@ -247,6 +295,15 @@ async function handle(req, res, url, readBody) {
     const file = path.join(DIR, m[1], m[2]);
     if (!fs.existsSync(file)) return send(404, '');
     return send(200, await fs.promises.readFile(file), { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=300' });
+  }
+  // approve every post beyond the limit; the answer is a value to save in Render
+  if (post && p === '/posts/queue') {
+    const acc = await checkAccess(token);
+    if (!acc.ok) return send(400, await mainPage(token, acc.error));
+    const old = queue(), q = {};
+    for (const x of loadPosts()) if (parseThai(x.time) - Date.now() > MAX_AHEAD || (autoTime(x) && inQueue(x, old))) q[x.id] = digest(x);
+    const value = seal(JSON.stringify({ t: token, q }));
+    return send(200, await mainPage(token, '', true, `<div class="box warn"><b>เหลืออีกขั้นเดียว คิวยังไม่ทำงานจนกว่าจะใส่ค่านี้ใน Render</b><ol><li>คัดลอกค่าด้านล่าง (เข้ารหัสไว้แล้ว อย่าส่งในแชต)</li><li>เปิด Render, wiengket-bot, Environment แล้วเพิ่มหรือแก้ตัวแปร <b>POSTS_QUEUE</b></li><li>วางค่า กด Save แล้วรอบอทรีสตาร์ต จากนั้นโหลดหน้านี้ใหม่</li></ol><input readonly aria-label="POSTS_QUEUE" value="${value}" onclick="this.select()"></div>`));
   }
   if (post && p === '/posts/connect') {
     try {

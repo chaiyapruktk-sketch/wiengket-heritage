@@ -136,6 +136,36 @@ const now0 = Date.now, setNow = s => { Date.now = () => parseThai(s); };
   feed = 'drop'; assert.match((await go(`/posts/${c.id}`, { time: c.time }, js)).text, /ไม่ตอบ/);
   feed = 'ok'; calls = []; assert.match((await go(`/posts/${c.id}`, { time: c.time }, js)).text, /รอ 10 นาที/); assert.deepEqual(writes(), []);
 
+  // queue: approve the far posts, then the daily call schedules each once when it comes within range
+  const run = async () => { const x = await go('/posts/run', {}); return `${x.status} ${x.text}`; };
+  const keep = jar; jar = {}; assert.equal(await run(), '200 no queue'); jar = keep; // needs no login
+  r = await go('/posts'); assert.match(r.text, /เองเมื่อถึงกำหนด/);
+  r = await go('/posts/queue', {}); const value = r.text.match(/aria-label="POSTS_QUEUE" value="([\w-]+)"/)[1];
+  if (process.env.PP_HTML) require('fs').writeFileSync(process.env.PP_HTML + '.queue.html', r.text.replaceAll('/posts/img/', __dirname + '/posts/'));
+  assert.ok(!r.text.includes('PAGE_TOKEN'));
+  process.env.POSTS_QUEUE = value;
+  const later = posts.filter(p => parseThai(p.time) - Date.now() > 29 * 864e5), q1 = later[0], q2 = later.find(p => parseThai(p.time) > parseThai(q1.time) + 8 * 864e5);
+  r = await go('/posts'); assert.ok(r.text.includes(`อีก ${later.length} โพสต์อยู่ในคิวแล้ว`)); assert.ok(!r.text.includes('PAGE_TOKEN'));
+  const day = 864e5, at29 = p => parseThai(p.time) - 29 * day, setMs = ms => { Date.now = () => ms; };
+  setMs(at29(q1) - 3600e3); calls = []; assert.equal(await run(), '200 nothing due'); assert.deepEqual(writes(), []);
+  setMs(at29(q1) + 3600e3); jar = {}; calls = [];
+  assert.deepEqual(await Promise.all([run(), run()]), Array(2).fill('200 scheduled 1, already on the page 0, failed 0')); jar = keep;
+  assert.equal(calls.filter(x => x.p === 'me/feed').length, 1); assert.equal(scheduled.filter(s => s.message === q1.caption).length, 1);
+  assert.equal(scheduled.at(-1).scheduled_publish_time, parseThai(q1.time) / 1000);
+  setMs(at29(q1) + 7200e3); calls = []; assert.equal(await run(), '200 scheduled 0, already on the page 1, failed 0'); assert.deepEqual(writes(), []);
+  // cancelling while the queue would bring it back is refused; after that week it sticks
+  assert.match((await go(`/posts/${q1.id}/cancel`, {}, js)).text, /อยู่ในคิว/);
+  setMs(at29(q1) + 7 * day + 3600e3); assert.equal((await go(`/posts/${q1.id}/cancel`, {}, js)).status, 200);
+  await run(); assert.ok(!scheduled.some(s => s.message === q1.caption));
+  // refused by Facebook, or an unreadable value: the call fails so that someone is told
+  scheduled = []; feed = 'deny'; setMs(at29(q2) + 3600e3 + 20 * 60e3); assert.match(await run(), /^500 .*failed/); feed = 'ok';
+  setMs(at29(q2) + 3600e3 + 40 * 60e3); process.env.POSTS_QUEUE = value.slice(0, -4) + 'AAAA'; assert.match(await run(), /^500 queue unreadable/);
+  // a post edited after approval is not scheduled
+  process.env.POSTS_QUEUE = value; const fs = require('fs'), rf = fs.readFileSync;
+  fs.readFileSync = (f, ...o) => { const x = rf(f, ...o); return String(f).endsWith(q2.id + '/caption.txt') ? x + ' edited' : x; };
+  setMs(at29(q2) + 3600e3 + 60 * 60e3); assert.match(await run(), /^500 .*changed since approval/); assert.ok(!scheduled.some(s => s.message.startsWith(q2.caption)));
+  fs.readFileSync = rf; delete process.env.POSTS_QUEUE;
+
   // tampered token cookie falls back to the chat token, which cannot post
   jar.wk_t = jar.wk_t.slice(0, -4) + 'AAAA'; assert.match((await go('/posts')).text, /ยังตั้งเวลาไม่ได้/);
   // login guessing is limited

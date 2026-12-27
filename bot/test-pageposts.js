@@ -4,7 +4,8 @@ const http = require('http');
 Object.assign(process.env, { POSTS_KEY: 'k', FB_PAGE_TOKEN: 'CHAT_TOKEN', FB_APP_SECRET: 'APPSECRET' });
 delete process.env.FB_APP_ID;
 const real = globalThis.fetch;
-let calls = [], scheduled = [], published = [], feed = 'ok', canPost = new Set(['PAGE_TOKEN']);
+let calls = [], scheduled = [], published = [], feed = 'ok', noPhotos = false, canPost = new Set(['PAGE_TOKEN']);
+const held = n => ({ attachments: { data: [n > 1 ? { subattachments: { data: Array(n).fill({}) } } : {}] } });
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status });
 globalThis.fetch = async (u, o = {}) => {
   u = new URL(String(u)); if (u.hostname === '127.0.0.1') return real(u, o);
@@ -15,13 +16,14 @@ globalThis.fetch = async (u, o = {}) => {
   if (p === 'oauth/access_token') return json({ access_token: o.body.get('grant_type') ? 'LONG' : 'SHORT' });
   if (p === 'me') return json({ id: '7', name: 'Wiengket' });
   if (p === '7') return json({ id: '7', access_token: 'PAGE_TOKEN' });
+  if (noPhotos && (u.searchParams.get('fields') || '').includes('attachments')) return json({ error: { message: 'bad field', code: 100 } }, 400);
   if (p === 'me/scheduled_posts') return json({ data: scheduled });
   if (p === 'me/published_posts') return json({ data: published });
   if (p === 'me/photos') return json({ id: 'ph' + calls.length });
   if (p === 'me/feed') {
     if (feed === 'drop') throw new TypeError('fetch failed');
     if (feed === 'deny') return json({ error: { message: 'no permission', code: 200 } }, 403);
-    scheduled.push({ id: 's' + calls.length, message: o.body.get('message'), scheduled_publish_time: +o.body.get('scheduled_publish_time') });
+    scheduled.push({ id: 's' + calls.length, message: o.body.get('message'), scheduled_publish_time: +o.body.get('scheduled_publish_time'), ...held([...o.body.keys()].filter(k => k.startsWith('attached_media')).length) });
     return json({ id: scheduled.at(-1).id });
   }
   if (m === 'DELETE') { scheduled = scheduled.filter(s => s.id !== p); return json({ success: true }); }
@@ -65,7 +67,7 @@ const now0 = Date.now, setNow = s => { Date.now = () => parseThai(s); };
 
   // chat token lacks posting rights, so buttons are off until the page is connected
   let r = await go('/posts');
-  assert.match(r.text, /ยังตั้งเวลาไม่ได้/); assert.ok(!r.text.includes('id="all"')); assert.ok(!/CHAT_TOKEN|APPSECRET/.test(r.text));
+  assert.match(r.text, /ยังตั้งเวลาไม่ได้/); assert.ok(!r.text.includes('data-bulk')); assert.ok(!/CHAT_TOKEN|APPSECRET/.test(r.text));
   assert.equal((await go('/posts/connected?state=x&code=y')).status, 400);
   r = await go('/posts/connect', {});
   const u = new URL(r.loc);
@@ -106,6 +108,25 @@ const now0 = Date.now, setNow = s => { Date.now = () => parseThai(s); };
   // cancel, then schedule again
   assert.equal((await go(`/posts/${a.id}/cancel`, {}, js)).status, 200); assert.ok(!scheduled.some(s => s.message === a.caption)); assert.ok(scheduled.some(s => s.id === 'hand'));
   assert.equal((await go(`/posts/${a.id}`, { time: a.time }, js)).status, 200);
+
+  // the page tells an old single card from the current set, and swaps it at the same time of day
+  scheduled.find(s => s.id === 'hand').message = b.caption;
+  r = await go('/posts'); assert.match(r.text, /ตรงกันแล้ว/); assert.ok(!r.text.includes('ยังเป็นชุดเก่า'));
+  const at = scheduled.findIndex(s => s.message === a.caption), t2 = parseThai(a.time) / 1000 + 3600;
+  scheduled[at] = { id: 'old', message: a.caption, scheduled_publish_time: t2, ...held(1) };
+  r = await go('/posts'); assert.match(r.text, /เปลี่ยน 1 โพสต์/); assert.ok(r.text.includes(`ใน Facebook: 1 รูป · ชุดล่าสุด: ${a.photos.length} รูป`));
+  if (process.env.PP_HTML) require('fs').writeFileSync(process.env.PP_HTML + '.old.html', r.text.replaceAll('/posts/img/', __dirname + '/posts/'));
+  calls = []; assert.equal((await go(`/posts/${a.id}/replace`, {}, js)).status, 200);
+  assert.deepEqual(writes(), [...a.photos.map(() => 'POST me/photos'), 'DELETE old', 'POST me/feed']);
+  const now = scheduled.filter(s => s.message === a.caption); assert.equal(now.length, 1); assert.equal(now[0].scheduled_publish_time, t2);
+  assert.ok(!(await go('/posts')).text.includes('ยังเป็นชุดเก่า'));
+  // an older caption counts as old too; posts not on the page, or live, cannot be swapped
+  now[0].message += ' x'; assert.match((await go('/posts')).text, /ยังเป็นชุดเก่า/); now[0].message = a.caption;
+  calls = []; assert.equal((await go(`/posts/${c.id}/replace`, {}, js)).status, 400);
+  published = [{ id: 'live', message: c.caption, created_time: '2026-12-26T03:00:00+0000', ...held(1) }];
+  assert.equal((await go(`/posts/${c.id}/replace`, {}, js)).status, 400); published = []; assert.deepEqual(writes(), []);
+  // Facebook will not give the photo count: the list still works and says so
+  noPhotos = true; r = await go('/posts'); assert.match(r.text, /เชื่อมเพจแล้ว/); assert.match(r.text, /อ่านจำนวนรูปไม่ได้/); assert.ok(!r.text.includes('ยังเป็นชุดเก่า')); noPhotos = false;
 
   // bad times
   for (const t of ['x', posts[1].id + 'T08:05', '2027-06-01T10:00']) assert.equal((await go(`/posts/${c.id}`, { time: t }, js)).status, 400);

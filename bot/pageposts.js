@@ -58,16 +58,28 @@ async function checkAccess(token) {
   } catch (e) { return { ok: false, error: `ตรวจสิทธิ์กับ Facebook ไม่ได้: ${e.message}` }; }
 }
 
+// How many photos Facebook holds for a post; null when it does not say.
+const photoCount = p => {
+  const a = p.attachments && p.attachments.data && p.attachments.data[0];
+  return !a ? null : a.subattachments && a.subattachments.data ? a.subattachments.data.length : 1;
+};
 // Scheduled posts plus posts already live since `since` (ms), read fresh from the page.
 async function onPage(token, since) {
   const out = [];
+  let extra = ',attachments{subattachments.limit(20)}';
   for (const [edge, field, live] of [['scheduled_posts', 'scheduled_publish_time', false], ['published_posts', 'created_time', true]]) {
     let after = '', n = 0;
     do {
-      const j = await graph(`me/${edge}`, { token, query: { fields: `id,message,${field}`, limit: '50', ...(live && { since: String(Math.floor(since / 1000)) }), ...(after && { after }) } });
+      const read = () => graph(`me/${edge}`, { token, query: { fields: `id,message,${field}${extra}`, limit: '50', ...(live && { since: String(Math.floor(since / 1000)) }), ...(after && { after }) } });
+      let j;
+      try { j = await read(); }
+      catch (e) { // the photo count is a bonus: never lose the list over it
+        if (!extra || !(e instanceof GraphError)) throw e;
+        extra = ''; j = await read();
+      }
       for (const p of j.data || []) {
         const t = p[field];
-        out.push({ id: p.id, message: p.message || '', live, time: Number(t) ? Number(t) * 1000 : Date.parse(t) });
+        out.push({ id: p.id, message: p.message || '', live, photos: photoCount(p), time: Number(t) ? Number(t) * 1000 : Date.parse(t) });
       }
       after = j.paging && j.paging.next && j.paging.cursors ? j.paging.cursors.after || '' : '';
     } while (after && ++n < 10);
@@ -78,23 +90,36 @@ const firstLine = s => String(s || '').replace(/^\uFEFF/, '').trim().split('\n')
 // Same post = same first caption line, or anything already waiting at the planned minute.
 const findOn = (post, list) => list.find(x => firstLine(x.message) && firstLine(x.message) === firstLine(post.caption))
   || list.find(x => !x.live && Math.abs(x.time - parseThai(post.time)) < 5 * 60e3);
+const plain = s => String(s || '').normalize('NFC').replace(/[\s\uFE0F\uFEFF]+/g, '');
+const ownPost = (post, on) => firstLine(on.message) === firstLine(post.caption);
+// Scheduled from an earlier version of our files
+const outdated = (post, on) => !on.live && ownPost(post, on) && ((on.photos !== null && on.photos !== post.photos.length) || plain(on.message) !== plain(post.caption));
 const sinceOf = posts => Math.min(Date.now(), ...posts.map(p => parseThai(p.time))) - 3 * 864e5;
 
 const busy = new Set();
 const unsure = new Map(); // post id -> until when a repeat is refused, after Facebook gave no answer
-async function schedulePost(id, timeMs, token) {
+// replace: swap the version waiting on the page for the current files, keeping its time
+async function schedulePost(id, timeMs, token, replace = false) {
   const posts = loadPosts(), post = posts.find(p => p.id === id);
   if (!post || !post.photos.length) throw new Error('ไม่พบโพสต์นี้');
-  const ahead = timeMs - Date.now();
-  if (!(ahead >= MIN_AHEAD)) throw new Error('เวลาต้องล่วงหน้าอย่างน้อย 11 นาที');
-  if (ahead > MAX_AHEAD) throw new Error('Facebook ให้ตั้งล่วงหน้าได้ไม่เกิน 29 วัน');
+  const checkTime = () => {
+    const ahead = timeMs - Date.now();
+    if (!(ahead >= MIN_AHEAD)) throw new Error('เวลาต้องล่วงหน้าอย่างน้อย 11 นาที');
+    if (ahead > MAX_AHEAD) throw new Error('Facebook ให้ตั้งล่วงหน้าได้ไม่เกิน 29 วัน');
+  };
+  if (!replace) checkTime();
   if (busy.has(id)) throw new Error('กำลังตั้งเวลาโพสต์นี้อยู่ รอสักครู่');
   if (unsure.get(id) > Date.now()) throw new Error('ครั้งก่อน Facebook ไม่ตอบ รอ 10 นาทีแล้วเปิดหน้านี้ใหม่เพื่อดูว่าโพสต์ขึ้นหรือยัง');
   busy.add(id);
   try {
     const list = await onPage(token, sinceOf(posts));
-    if (findOn(post, list)) throw new Error('โพสต์นี้อยู่ในเพจแล้ว จึงไม่ตั้งซ้ำ');
-    if (list.some(x => !x.live && Math.abs(x.time - timeMs) < 5 * 60e3)) throw new Error('มีโพสต์อื่นตั้งเวลานี้ไว้แล้ว เลือกเวลาอื่น');
+    const old = findOn(post, list);
+    if (replace) {
+      if (!old || old.live || !ownPost(post, old)) throw new Error('ไม่พบโพสต์นี้ในรายการที่ตั้งเวลาไว้');
+      timeMs = old.time;
+      checkTime();
+    } else if (old) throw new Error('โพสต์นี้อยู่ในเพจแล้ว จึงไม่ตั้งซ้ำ');
+    if (list.some(x => x !== old && !x.live && Math.abs(x.time - timeMs) < 5 * 60e3)) throw new Error('มีโพสต์อื่นตั้งเวลานี้ไว้แล้ว เลือกเวลาอื่น');
     const media = [];
     for (const f of post.photos) {
       const fd = new FormData();
@@ -104,9 +129,11 @@ async function schedulePost(id, timeMs, token) {
     }
     const body = new URLSearchParams({ message: post.caption, published: 'false', scheduled_publish_time: String(Math.floor(timeMs / 1000)), unpublished_content_type: 'SCHEDULED' });
     media.forEach((m, i) => body.set(`attached_media[${i}]`, JSON.stringify({ media_fbid: m })));
+    // everything is uploaded by now, so the page is without this post only for a moment
+    if (replace) await graph(old.id, { method: 'DELETE', token });
     try { await graph('me/feed', { method: 'POST', body, token }); }
     catch (e) {
-      if (e instanceof GraphError) throw e;
+      if (e instanceof GraphError) throw replace ? new Error(`ยกเลิกชุดเก่าแล้ว แต่ตั้งชุดใหม่ไม่ได้: ${e.message} กดตั้งเวลาโพสต์นี้อีกครั้ง`) : e;
       unsure.set(id, Date.now() + 10 * 60e3);
       throw new Error('ส่งแล้วแต่ Facebook ไม่ตอบ รอ 10 นาทีแล้วเปิดหน้านี้ใหม่เพื่อดูว่าโพสต์ขึ้นหรือยัง');
     }
@@ -169,13 +196,16 @@ async function mainPage(token, msg, good) {
   let list = null, err = acc.ok ? '' : acc.error;
   if (acc.ok) try { list = await onPage(token, sinceOf(posts)); } catch (e) { err = `อ่านรายการโพสต์ในเพจไม่ได้: ${e.message}`; }
   const ready = !!list;
-  let waiting = 0, later = 0; // later: beyond Facebook's 29-day limit, for another round
+  let waiting = 0, stale = 0, later = 0; // later: beyond Facebook's 29-day limit, for another round
   const card = p => {
     const t = parseThai(p.time), on = ready && findOn(p, list);
     const view = `<h2>${esc(p.title)}</h2><div class="ph">${p.photos.map(f => `<img loading="lazy" alt="" src="/posts/img/${p.id}/${f}">`).join('')}</div><details><summary>อ่านแคปชัน</summary><pre>${esc(p.caption)}</pre></details>`;
     if (on) {
-      const ours = firstLine(on.message) === firstLine(p.caption);
-      return `<div class="p">${view}<div class="box ok">${on.live ? 'ขึ้นเพจแล้ว' : 'ตั้งเวลาแล้ว'} ${esc(thTime(on.time))}${ours ? '' : `<br>แต่เป็นโพสต์อื่น: "${esc(firstLine(on.message).slice(0, 80))}"`}</div>${on.live || !ours ? '' : `<form method="post" action="/posts/${p.id}/cancel" onsubmit="return confirm('ยกเลิกเวลาโพสต์นี้?')"><button class="alt">ยกเลิกเวลาโพสต์นี้</button></form>`}</div>`;
+      const ours = ownPost(p, on), old = outdated(p, on);
+      if (old) stale++;
+      const held = !ours || on.live ? '' : `<br>ใน Facebook: ${on.photos === null ? 'อ่านจำนวนรูปไม่ได้' : `${on.photos} รูป`} · ชุดล่าสุด: ${p.photos.length} รูป${old ? `<br><b>ยังเป็นชุดเก่า</b>${plain(on.message) === plain(p.caption) ? '' : ' (แคปชันในเพจต่างจากชุดล่าสุด)'}` : on.photos === null ? '' : ' · ตรงกันแล้ว'}`;
+      const swap = !ours || on.live || !(old || on.photos === null) ? '' : `<form method="post" action="/posts/${p.id}/replace"${old ? ' data-old' : ''} onsubmit="this.querySelector('button').disabled=true"><button style="margin-bottom:8px">เปลี่ยนเป็นชุดล่าสุด เวลาเดิม</button></form>`;
+      return `<div class="p">${view}<div class="box ${old ? 'warn' : 'ok'}">${on.live ? 'ขึ้นเพจแล้ว' : 'ตั้งเวลาแล้ว'} ${esc(thTime(on.time))}${ours ? '' : `<br>แต่เป็นโพสต์อื่น: "${esc(firstLine(on.message).slice(0, 80))}"`}${held}</div>${swap}${on.live || !ours ? '' : `<form method="post" action="/posts/${p.id}/cancel" onsubmit="return confirm('ยกเลิกเวลาโพสต์นี้?')"><button class="alt">ยกเลิกเวลาโพสต์นี้</button></form>`}</div>`;
     }
     const inWindow = t - Date.now() >= MIN_AHEAD && t - Date.now() <= MAX_AHEAD;
     if (inWindow) waiting++;
@@ -184,7 +214,11 @@ async function mainPage(token, msg, good) {
   };
   const cards = posts.map(card).join('');
   const connect = ready ? '' : `<form class="box" method="post" action="/posts/connect">เข้า Facebook ด้วยบัญชีผู้ดูแลเพจโรงแรม เลือกเพจ Wiengket Heritage แล้วกดอนุญาต<button style="margin-top:10px">เชื่อมเพจ Facebook</button></form>`;
-  const all = ready && waiting ? `<div class="box" id="all"><button type="button">ตั้งเวลาทั้ง ${waiting} โพสต์ตามเวลาที่แสดง</button><p aria-live="polite"></p>${later ? `<p>อีก ${later} โพสต์อยู่เกิน 29 วัน ต้องกลับมาตั้งรอบถัดไป</p>` : ''}</div><script>(()=>{const box=document.getElementById('all'),b=box.querySelector('button'),out=box.querySelector('p');b.onclick=async()=>{const fs=[...document.querySelectorAll('form[data-all]')];if(!confirm('ตั้งเวลา '+fs.length+' โพสต์ลงเพจ?'))return;b.disabled=true;let ok=0,bad=[];for(const f of fs){const t=f.closest('.p').querySelector('h2').textContent;out.textContent='กำลังตั้ง '+t+' ('+(ok+bad.length+1)+'/'+fs.length+') อย่าเพิ่งปิดหน้านี้';f.querySelector('button').disabled=true;try{const r=await fetch(f.action,{method:'POST',headers:{accept:'application/json'},body:new URLSearchParams(new FormData(f))});const j=await r.json();if(j.ok)ok++;else bad.push(t+': '+j.error)}catch{bad.push(t+': ไม่ได้รับคำตอบ')}}out.textContent='ตั้งเวลาแล้ว '+ok+' จาก '+fs.length+' โพสต์ '+bad.join(' · ')+' ';const a=document.createElement('a');a.href='/posts';a.textContent='โหลดหน้าใหม่เพื่อดูผล';out.append(a)}})()</script>` : '';
+  const bulk = (sel, label, ask, doing, done) => `<div class="box" data-bulk="${sel}" data-ask="${ask}" data-doing="${doing}" data-done="${done}"><button type="button">${label}</button><p aria-live="polite"></p></div>`;
+  const all = !ready ? '' : (stale ? bulk('data-old', `เปลี่ยน ${stale} โพสต์ที่เป็นชุดเก่าให้เป็นชุดล่าสุด`, 'เปลี่ยนเป็นชุดล่าสุด', 'กำลังเปลี่ยน', 'เปลี่ยนแล้ว') : '')
+    + (waiting ? bulk('data-all', `ตั้งเวลาทั้ง ${waiting} โพสต์ตามเวลาที่แสดง`, 'ตั้งเวลาลงเพจ', 'กำลังตั้ง', 'ตั้งเวลาแล้ว') : '')
+    + (later ? `<div class="box">อีก ${later} โพสต์อยู่เกิน 29 วัน ต้องกลับมาตั้งรอบถัดไป</div>` : '')
+    + `<script>(()=>{const boxes=[...document.querySelectorAll('[data-bulk]')];for(const box of boxes){const b=box.querySelector('button'),out=box.querySelector('p'),d=box.dataset;b.onclick=async()=>{const fs=[...document.querySelectorAll('form['+d.bulk+']')];if(!confirm(d.ask+' '+fs.length+' โพสต์?'))return;for(const x of boxes)x.querySelector('button').disabled=true;let ok=0,bad=[];for(const f of fs){const t=f.closest('.p').querySelector('h2').textContent;out.textContent=d.doing+' '+t+' ('+(ok+bad.length+1)+'/'+fs.length+') อย่าเพิ่งปิดหน้านี้';f.querySelector('button').disabled=true;try{const r=await fetch(f.action,{method:'POST',headers:{accept:'application/json'},body:new URLSearchParams(new FormData(f))});const j=await r.json();if(j.ok)ok++;else bad.push(t+': '+j.error)}catch{bad.push(t+': ไม่ได้รับคำตอบ')}}out.textContent=d.done+' '+ok+' จาก '+fs.length+' โพสต์ '+bad.join(' · ')+' ';const a=document.createElement('a');a.href='/posts';a.textContent='โหลดหน้าใหม่เพื่อดูผล';out.append(a)}}})()</script>`;
   return html(`${msg ? `<div class="box ${good ? 'ok' : 'warn'}">${esc(msg)}</div>` : ''}${ready ? '<div class="box ok">เชื่อมเพจแล้ว สถานะด้านล่างอ่านจากเพจจริง</div>' : `<div class="box warn">ยังตั้งเวลาไม่ได้: ${esc(err)}</div>`}${connect}${all}${cards}`);
 }
 
@@ -230,10 +264,11 @@ async function handle(req, res, url, readBody) {
       return send(303, '', { location: '/posts', 'set-cookie': [drop, cookie('wk_t', seal(t), YEAR)] });
     } catch (e) { return send(400, await mainPage(token, e.message), { 'set-cookie': drop }); }
   }
-  if (post && (m = p.match(/^\/posts\/([\w-]+?)(\/cancel)?$/))) {
-    let ok = true, msg = m[2] ? 'ยกเลิกเวลาโพสต์แล้ว' : 'ตั้งเวลาแล้ว';
+  if (post && (m = p.match(/^\/posts\/([\w-]+?)(\/cancel|\/replace)?$/))) {
+    let ok = true, msg = { '/cancel': 'ยกเลิกเวลาโพสต์แล้ว', '/replace': 'เปลี่ยนเป็นชุดล่าสุดแล้ว' }[m[2]] || 'ตั้งเวลาแล้ว';
     try {
-      if (m[2]) await cancelPost(m[1], token);
+      if (m[2] === '/cancel') await cancelPost(m[1], token);
+      else if (m[2]) await schedulePost(m[1], NaN, token, true);
       else await schedulePost(m[1], parseThai(new URLSearchParams(await readBody(req)).get('time')), token);
     } catch (e) { ok = false; msg = e.message; }
     if (/json/.test(req.headers.accept || '')) return send(ok ? 200 : 400, JSON.stringify(ok ? { ok } : { ok, error: msg }), { 'content-type': 'application/json' });

@@ -274,4 +274,4 @@ http.createServer(async (req, res) => {
     }
     res.statusCode = 404; res.end();
   } catch (e) { console.error(e); res.statusCode = 500; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ reply: 'Sorry, something went wrong. Please contact us on LINE or WhatsApp: +66 85 911 2977' })); }
-}).listen(process.env.PORT || 3000, () => console.log('bot up'));
+}).listen(process.env.PORT || 3000, () => { console.log('bot up'); pagePosts.watchQueue(); });

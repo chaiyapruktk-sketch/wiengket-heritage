@@ -3,7 +3,8 @@
 // Content: posts/<YYYY-MM-DD>/ post.json { title, time (Bangkok) }, caption.txt, 01.jpg, 02.jpg, ...
 // The page itself is the only record of what is scheduled or published, so a server restart loses nothing.
 // Posts beyond Facebook's limit can be approved in advance: POSTS_QUEUE holds that approval, and
-// .github/workflows/post-queue.yml calls POST /posts/run every day to schedule those that came within range.
+// the bot schedules those that came within range, whenever it is awake (watchQueue) and when
+// .github/workflows/post-queue.yml calls POST /posts/run.
 // Env: POSTS_KEY, FB_PAGE_TOKEN, FB_APP_SECRET, (optional) POSTS_QUEUE, FB_APP_ID, PUBLIC_BASE_URL
 const fs = require('fs');
 const path = require('path');
@@ -334,4 +335,12 @@ async function handle(req, res, url, readBody) {
   return send(404, '');
 }
 
-module.exports = { handle, loadPosts, parseThai };
+// Whatever wakes the server, a guest or a deploy, also gets the queue checked. The wait gives Facebook's
+// list time to show a post sent just before a restart, so it is not sent twice.
+function watchQueue(first = 3 * 60e3, every = 6 * 3600e3) {
+  const check = () => queue() && runOnce().then(x => console.log('queue:', x.text));
+  setTimeout(check, first).unref();
+  setInterval(check, every).unref();
+}
+
+module.exports = { handle, watchQueue, loadPosts, parseThai };

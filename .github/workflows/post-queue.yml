@@ -1,18 +1,19 @@
-# Wakes the hotel bot once a day so it can schedule approved Facebook posts that came within
+# Wakes the hotel bot four times a day so it can schedule approved Facebook posts that came within
 # Facebook's 29-day limit. Does nothing until POSTS_QUEUE is set in Render (see bot/pageposts.js).
 # A failed run means a post was not scheduled: open https://wiengket-bot.onrender.com/posts
 name: Facebook post queue
 on:
   schedule:
-    - cron: '20 4 * * *' # 11:20 Bangkok
+    # GitHub can start hours late and the free server sometimes fails to wake: repeats are harmless
+    - cron: '20 4,10,16,22 * * *' # 11:20, 17:20, 23:20, 05:20 Bangkok
   workflow_dispatch:
 permissions: {}
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Wake the bot (the free server sleeps when idle)
-        run: curl -sS --fail -o /dev/null --retry 10 --retry-delay 15 --retry-all-errors --max-time 90 https://wiengket-bot.onrender.com/health
+        run: curl -sS --fail -o /dev/null --retry 25 --retry-delay 30 --retry-all-errors --max-time 90 https://wiengket-bot.onrender.com/health
       - name: Schedule what is due
         run: curl -sS --fail-with-body --max-time 600 -X POST https://wiengket-bot.onrender.com/posts/run

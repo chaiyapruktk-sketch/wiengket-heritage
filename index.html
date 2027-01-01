@@ -377,6 +377,14 @@ footer .logo b{color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.clip{opacity:1;transform:none;clip-path:none}}
 .langs{display:flex;gap:2px;margin-right:12px}.langs a{font-size:12px;padding:5px 7px;border:1px solid transparent;line-height:1}.langs a[aria-current]{border-color:currentColor}.langs a:hover{border-color:currentColor}@media(max-width:560px){.logo span{display:none}.langs a{padding:5px 5px;font-size:11px}nav .btn{padding:9px 12px;font-size:12px}}@media(max-width:560px){.strip .wrap>*{min-width:0;padding:0 4px}.strip b{font-size:17px}}
 @media(max-height:780px) and (min-width:861px){.hero{min-height:780px}}
+
+/* phones: shorter hero so the date form is on the first screen */
+@media(max-width:700px){.hero{height:calc(100svh - 170px);min-height:580px}.hero-copy{justify-content:flex-end;padding-bottom:84px}.hero .thline{margin:12px 0 14px}.hero .badge{margin-top:16px}.scrollcue{display:none}}
+.booker form.two{grid-template-columns:1fr 1fr 1fr 1.1fr}.booker form.two button{grid-column:span 2;padding:18px}.booker form.two [type=submit]{background:var(--paper);color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}@media(max-width:860px){.booker form.two{grid-template-columns:1fr 1fr}}
+.film video{display:block;width:100%;aspect-ratio:16/9;background:#1f3a31;margin-top:28px}
+.lx{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px}.lx a{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line)}.lx img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}.lx b{display:block;font-family:var(--serif);font-size:23px;line-height:1.25;padding:14px 16px 4px}.lx span{display:block;padding:0 16px 16px;font-size:14px;color:var(--muted)}.lx a:hover b{color:var(--brown)}
+.lx-note{font-size:14px;color:var(--muted);margin-top:20px}.lx-note a{text-decoration:underline}
+@media(max-width:900px){.lx{grid-template-columns:1fr 1fr}}@media(max-width:700px){.lx{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:12px}.lx a{flex:0 0 78%;scroll-snap-align:start}}
 </style>
 <script>
 // GA4: put the Measurement ID (G-XXXXXXX) here. Empty = analytics off.
@@ -432,9 +440,10 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
     <label>Check-out<input type="date" id="co" required><span id="nights" style="font-size:12px;letter-spacing:0;text-transform:none;color:var(--green);font-weight:500;margin-top:2px"></span></label>
     <label>Guests<select id="gu"><option>1 Adult</option><option selected>2 Adults</option><option>3 Guests</option><option>4 Guests</option><option>Family (2+2)</option></select></label>
     <label>Room<select id="rm"><option>Any room</option><option>Standard Double Room</option><option>Superior King Room</option><option>Superior Twin Room</option><option>Superior Studio Room</option><option>Deluxe Double Balcony Room</option><option>Family Room with Balcony</option></select></label>
+    <button type="button" id="bookDirect" hidden>BOOK DIRECT WITH THE HOTEL →</button>
     <button type="submit">CHECK AVAILABILITY →</button>
   </form>
-  <p class="note">Check live availability and book securely on Booking.com. Prefer to ask first? <a href="#" id="askLine" style="text-decoration:underline">Message us on LINE</a>.</p>
+  <p class="note">Check live availability and book securely on Booking.com. Prefer to ask first? <a href="#" id="askLine" style="text-decoration:underline">Message us on LINE</a> or <a href="#" id="askWa" style="text-decoration:underline">WhatsApp</a>.</p>
 </div>
 
 <!-- 03 DIRECT BENEFIT STRIP -->
@@ -494,6 +503,14 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
 </div>
 
 <!-- 06/07 ROOMS -->
+<section class="film" id="film">
+  <div class="wrap">
+    <p class="eyebrow rv">The hotel in half a minute</p>
+    <h2 class="h2 rv d1" style="margin-top:10px">A LOOK INSIDE</h2>
+    <video controls muted playsinline preload="none" poster="img/film-poster.jpg" aria-label="Film of the hotel building, lobby and rooms"><source src="vid/wiengket-film.mp4" type="video/mp4"></video>
+  </div>
+</section>
+
 <section class="rooms" id="rooms">
   <div class="wrap">
     <div class="top">
@@ -622,6 +639,22 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
   </div>
 </section>
 
+<section class="local" id="local" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow rv">Local experience</p>
+    <h2 class="h2 rv d1" style="margin-top:10px">THE OLD TOWN, LIKE A LOCAL</h2>
+    <div class="lx">
+<a href="journal/old-town-walk/"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Temple_of_the_Emerald_Buddha.jpg/500px-Temple_of_the_Emerald_Buddha.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><b>24 hours in Phra Nakhon</b><span>Palace, river and a hilltop sunset in one day</span></a>
+<a href="journal/temples-on-foot/"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Loha_Prasat_%E2%80%93_Wat_Ratchanatdaram_Worawihan_1_%282019%29.jpg/500px-Loha_Prasat_%E2%80%93_Wat_Ratchanatdaram_Worawihan_1_%282019%29.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><b>Five temples on foot</b><span>A half-day walk that starts at our door</span></a>
+<a href="journal/hidden-corners/"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Phra_Sumen_Fort_Bangkok_-_Day.jpg/500px-Phra_Sumen_Fort_Bangkok_-_Day.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><b>Hidden corners near us</b><span>Quiet lanes, old shophouses and a riverside fort</span></a>
+<a href="journal/where-to-eat/"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Pad_Thai_Thipsamai_at_Pratu_Phi_%282019%29_03.jpg/500px-Pad_Thai_Thipsamai_at_Pratu_Phi_%282019%29_03.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><b>Local food guide</b><span>Twelve places within a 12-minute walk</span></a>
+<a href="journal/old-town-evening/"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Yaowarat_at_night_%2832455695783%29.jpg/500px-Yaowarat_at_night_%2832455695783%29.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><b>The Old Town after 5 pm</b><span>Sunset, lit temples and a late snack</span></a>
+<a href="journal/airport-transfer/"><img src="img/building.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><b>Airport transfer</b><span>Bus, taxi and train, with fares and times</span></a>
+    </div>
+    <p class="lx-note">Travelling as a group? Our sister companies run <a href="https://www.roongrojtrans.com" target="_blank" rel="noopener">coaches with 24–47 seats</a> and <a href="https://www.roongrojtour.com" target="_blank" rel="noopener">tours</a>.</p>
+  </div>
+</section>
+
 <section id="getting-here" style="padding-top:0">
   <div class="wrap">
     <p class="eyebrow rv">Getting here</p>
@@ -683,6 +716,7 @@ if(window.GA_ID){const t=document.createElement('script');t.async=true;t.src='ht
   <button class="nav next" aria-label="Next">›</button>
 </div>
 
+<script src="/booking-config.js"></script>
 <script>
 const ROOMS=[
  {n:"Standard Double Room",b:"Double bed",sz:20,no:"204",p:1650,tag:"Best value",f:["double"],k:"No full window, only a small high pane. Cosy and calm with gallery walls — the smart pick for solo travelers and couples exploring on foot.",imgs:["r204-1","r204-2","r204-3","towel"]},
@@ -710,7 +744,7 @@ document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{
 });
 // book this room -> preselect
 const rm=document.getElementById('rm');
-document.addEventListener('click',e=>{const a=e.target.closest('[data-room]');if(a){e.preventDefault();rm.selectedIndex=+a.dataset.room+1;go(otaUrl());}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-room]');if(a){e.preventDefault();rm.selectedIndex=+a.dataset.room+1;if(BOOKING_ENGINE_URL){document.getElementById('book').scrollIntoView();return}trackBook('room_card');go(otaUrl());}});
 // lightbox
 const lb=document.getElementById('lb'),li=document.getElementById('lbImg'),lc=document.getElementById('lbCap');let cr=0,ci=0;
 function show(){const r=ROOMS[cr];li.src='img/'+r.imgs[ci]+'.jpg';lc.innerHTML=`${r.n}<small>${r.b} · photo ${ci+1} of ${r.imgs.length}</small>`;}
@@ -718,14 +752,20 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-r]');if(t&
 lb.querySelector('.x').onclick=()=>lb.classList.remove('open');
 lb.querySelector('.next').onclick=()=>{ci=(ci+1)%ROOMS[cr].imgs.length;show()};
 lb.querySelector('.prev').onclick=()=>{ci=(ci-1+ROOMS[cr].imgs.length)%ROOMS[cr].imgs.length;show()};
-document.getElementById('lbGo').onclick=e=>{e.preventDefault();rm.selectedIndex=cr+1;lb.classList.remove('open');go(otaUrl());};
+document.getElementById('lbGo').onclick=e=>{e.preventDefault();rm.selectedIndex=cr+1;lb.classList.remove('open');if(BOOKING_ENGINE_URL){document.getElementById('book').scrollIntoView();return}trackBook('photo');go(otaUrl());};
 document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')lb.classList.remove('open');if(e.key==='ArrowRight')lb.querySelector('.next').click();if(e.key==='ArrowLeft')lb.querySelector('.prev').click();});
 // conversion tracking (fires only when GA_ID is set)
-document.addEventListener('click',e=>{const a=e.target.closest('a,button');if(!a)return;
-  const h=a.getAttribute('href')||'';
+// book_click = guest leaves for the booking page; book_cta = only jumps to the date form
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.dataset.auto)return;
+  const h=a.getAttribute('href');
   if(h.startsWith('tel:'))track('call_click');
-  else if(h.includes('line.me')||a.id==='askLine')track('line_click');if(a.href.includes('wa.me'))track('whatsapp_click');
-  else if(a.closest('#bookForm')||h==='#book')track('book_click');});
+  else if(h.includes('line.me'))track('line_click');
+  else if(h.includes('wa.me'))track('whatsapp_click');
+  else if(h.includes('roongrojtrans.com')||h.includes('roongrojtour.com'))track('partner_click',{link:h});
+  else if(a.closest('#local'))track('local_click',{link:h});
+  else if(h==='#book'&&!a.dataset.room&&a.id!=='lbGo')track('book_cta');});
+function trackBook(method){track('book_click',{method,room:ROOMS[rm.selectedIndex-1]?ROOMS[rm.selectedIndex-1].n:'Any',guests:document.getElementById('gu').selectedIndex+1,nights:Math.round((new Date(coI.value)-new Date(ciI.value))/864e5),lead_days:Math.round((new Date(ciI.value)-new Date())/864e5)});}
+document.querySelector('#film video').addEventListener('play',()=>track('film_play'),{once:true});
 document.getElementById('copyAddr').onclick=function(){const el=document.getElementById('thAddr');
   (navigator.clipboard?navigator.clipboard.writeText(el.innerText):Promise.reject()).then(()=>{this.textContent='Copied'}).catch(()=>{const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r)})};
 // mobile menu
@@ -743,8 +783,8 @@ ciI.value=f(new Date(d.getTime()+7*864e5));coI.value=f(new Date(d.getTime()+10*8
 function updNights(){const n=Math.round((new Date(coI.value)-new Date(ciI.value))/864e5);document.getElementById('nights').textContent=n>0?(n===1?'1 night':n+' nights'):'';}
 coI.addEventListener('change',updNights);ciI.addEventListener('change',()=>setTimeout(updNights,0));updNights();
 ciI.onchange=()=>{if(coI.value<=ciI.value)coI.value=f(new Date(new Date(ciI.value).getTime()+864e5));coI.min=f(new Date(new Date(ciI.value).getTime()+864e5));};
-// BOOKING: paste the Little Hotelier URL (Setup > Live booking engine URL), e.g. https://book-directonline.com/properties/XXXX . Empty = fall back to LINE.
-const BOOKING_ENGINE_URL='';
+// Direct booking: the hotel's Little Hotelier link lives in /booking-config.js. Empty = Booking.com only.
+const BOOKING_ENGINE_URL=window.WK_DIRECT_URL||'';
 // Little Hotelier: passes dates + guests so the guest lands on live availability.
 function lhUrl(){const g=[[1,0],[2,0],[3,0],[4,0],[2,2]][document.getElementById('gu').selectedIndex]||[2,0];
   const p=new URLSearchParams({locale:'en','items[0][adults]':g[0],'items[0][children]':g[1],'items[0][infants]':0,currency:'THB',checkInDate:ciI.value,checkOutDate:coI.value,trackPage:'yes'});
@@ -755,12 +795,16 @@ function otaUrl(){const g=[[1,0],[2,0],[3,0],[4,0],[2,2]][document.getElementByI
   const p=new URLSearchParams({checkin:ciI.value,checkout:coI.value,group_adults:g[0],group_children:g[1],no_rooms:1,selected_currency:'THB',lang:'en-gb'});
   if(g[1])p.append('age','5'),p.append('age','5');
   return OTA_URL+'?'+p.toString()+'#availability';}
-function go(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
-function lineMsg(){return 'https://line.me/R/oaMessage/~0859112977/?'+encodeURIComponent(`Hello Wiengket Heritage 1964! I'd like to ask about a booking.\nCheck-in: ${ciI.value}\nCheck-out: ${coI.value}\nGuests: ${document.getElementById('gu').value}\nRoom: ${rm.value}`);}
-document.getElementById('bookForm').onsubmit=e=>{e.preventDefault();
-  if(BOOKING_ENGINE_URL){go(lhUrl())}else{go(otaUrl())}
+function go(url){const a=document.createElement('a');a.dataset.auto='1';a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
+function askText(){return `Hello Wiengket Heritage 1964! I'd like to ask about a booking.\nCheck-in: ${ciI.value}\nCheck-out: ${coI.value}\nGuests: ${document.getElementById('gu').value}\nRoom: ${rm.value}`;}
+function lineMsg(){return 'https://line.me/R/oaMessage/~0859112977/?'+encodeURIComponent(askText());}
+document.getElementById('bookForm').onsubmit=e=>{e.preventDefault();trackBook('form');
+  go(otaUrl());
 };
-document.getElementById('askLine').onclick=e=>{e.preventDefault();go(lineMsg())};
+if(BOOKING_ENGINE_URL){const bd=document.getElementById('bookDirect'),fm=document.getElementById('bookForm');bd.hidden=false;fm.classList.add('two');fm.querySelector('[type=submit]').textContent='BOOK ON BOOKING.COM →';
+  bd.onclick=()=>{trackBook('direct');go(lhUrl())};}
+document.getElementById('askLine').onclick=e=>{e.preventDefault();track('line_click',{method:'form'});go(lineMsg())};
+document.getElementById('askWa').onclick=e=>{e.preventDefault();track('whatsapp_click',{method:'form'});go('https://wa.me/66859112977?text='+encodeURIComponent(askText()))};
 // reveal + bars + counter
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const t=en.target;t.classList.add('in');
   t.querySelectorAll?.('i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%');
@@ -997,7 +1041,7 @@ build('lmS',[...document.querySelectorAll('.dist.sights li[data-n]')],'s');
 build('lmF',[...document.querySelectorAll('.eat-card[data-n],.dist.more li[data-n]')],'f');
 })();
 </script>
-<script src="/bot/widget.js" defer></script>
+<script src="/bot/widget.js?v=2" defer></script>
 <script>addEventListener('load',()=>document.querySelectorAll('[data-bg]').forEach(e=>e.style.backgroundImage=`url(${e.dataset.bg})`));</script>
 <script>document.querySelectorAll('.dist.sights,.dist.more').forEach(u=>{const n=u.children.length;if(n<7)return;const b=document.createElement('button');b.type='button';b.className='lessb';const t=()=>{const c=u.classList.contains('less');b.textContent=c?'Show all ('+n+')':'Show less';b.setAttribute('aria-expanded',String(!c))};b.onclick=()=>{u.classList.toggle('less');t();if(u.classList.contains('less'))u.scrollIntoView({block:'start'})};u.classList.add('less');t();u.after(b)});</script>
 </body>

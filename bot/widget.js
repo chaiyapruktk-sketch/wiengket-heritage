@@ -4,7 +4,10 @@ var L=(document.documentElement.lang||'en').slice(0,2);
 var T={en:['Ask us anything','Hi! Ask me about rooms, check-in, getting here or food nearby. I can also send you a Booking.com link for your dates.','Type a message…','Send'],
 th:['สอบถามเราได้เลย','สวัสดีครับ ถามเรื่องห้องพัก เวลาเช็กอิน การเดินทาง หรือร้านอาหารใกล้ ๆ ได้เลย บอกวันเข้าพักมา จะส่งลิงก์ Booking.com ให้ค่ะ','พิมพ์ข้อความ…','ส่ง'],
 ja:['お気軽にどうぞ','こんにちは！客室、チェックイン、アクセス、周辺の食事について何でもどうぞ。ご希望の日程で Booking.com のリンクもお送りします。','メッセージを入力…','送信'],
-zh:['有问题随时问','您好！可以问客房、入住时间、交通或附近美食。告诉我日期，我可以发送 Booking.com 链接给您。','输入消息…','发送']}[L]||null;
+zh:['有问题随时问','您好！可以问客房、入住时间、交通或附近美食。告诉我日期，我可以发送 Booking.com 链接给您。','输入消息…','发送'],
+fr:['Une question ?','Bonjour ! Posez-moi vos questions sur les chambres, l’arrivée, l’accès ou les restaurants à proximité. Je peux aussi vous envoyer un lien Booking.com pour vos dates.','Écrivez un message…','Envoyer'],
+de:['Fragen Sie uns','Hallo! Fragen Sie mich zu Zimmern, Check-in, Anreise oder Essen in der Nähe. Für Ihre Daten schicke ich Ihnen gern einen Booking.com-Link.','Nachricht eingeben…','Senden'],
+it:['Chiedete a noi','Ciao! Chiedetemi di camere, check-in, come arrivare o dove mangiare nei dintorni. Posso anche inviarvi un link Booking.com per le vostre date.','Scrivete un messaggio…','Invia']}[L]||null;
 if(!T)T=['Ask us anything','Hi! Ask me about rooms, check-in, getting here or food nearby.','Type a message…','Send'];
 var css='#wkb-btn{position:fixed;right:18px;bottom:18px;z-index:90;transition:bottom .3s,opacity .2s,visibility .2s;background:#1f3a31;color:#fff;border:0;border-radius:28px;padding:13px 18px;font:500 14px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}#wkb-btn.up{bottom:88px}#wkb-btn.off{opacity:0;visibility:hidden}@media(max-width:700px){#wkb-btn{right:14px;width:54px;height:54px;padding:0;font-size:22px;border-radius:50%}#wkb-btn span{display:none}}'+
 '#wkb{position:fixed;right:18px;bottom:76px;z-index:9999;width:min(360px,calc(100vw - 24px));height:min(520px,calc(100vh - 110px));background:#faf6ee;border:1px solid #ddd2bf;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden;font:14px/1.5 system-ui,sans-serif;color:#2b2620}'+

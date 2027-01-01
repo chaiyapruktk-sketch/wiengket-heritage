@@ -29,7 +29,7 @@ globalThis.fetch = async (u, o = {}) => {
   if (m === 'DELETE') { scheduled = scheduled.filter(s => s.id !== p); return json({ success: true }); }
   throw new Error(`unexpected ${m} ${p}`);
 };
-const { handle, loadPosts, parseThai } = require('./pageposts');
+const { handle, watchQueue, loadPosts, parseThai } = require('./pageposts');
 const body = req => new Promise(r => { let d = ''; req.on('data', c => d += c); req.on('end', () => r(d)); });
 const writes = () => calls.filter(c => c.m !== 'GET' && c.p !== 'oauth/access_token').map(c => `${c.m} ${c.p}`);
 const now0 = Date.now, setNow = s => { Date.now = () => parseThai(s); };
@@ -153,6 +153,10 @@ const now0 = Date.now, setNow = s => { Date.now = () => parseThai(s); };
   assert.equal(calls.filter(x => x.p === 'me/feed').length, 1); assert.equal(scheduled.filter(s => s.message === q1.caption).length, 1);
   assert.equal(scheduled.at(-1).scheduled_publish_time, parseThai(q1.time) / 1000);
   setMs(at29(q1) + 7200e3); calls = []; assert.equal(await run(), '200 scheduled 0, already on the page 1, failed 0'); assert.deepEqual(writes(), []);
+  // waking up is enough: no call from outside needed
+  scheduled = scheduled.filter(s => s.message !== q1.caption); setMs(at29(q1) + 9000e3); calls = [];
+  watchQueue(5, 1e9); await new Promise(r => setTimeout(r, 300));
+  assert.equal(calls.filter(x => x.p === 'me/feed').length, 1); assert.equal(scheduled.filter(s => s.message === q1.caption).length, 1);
   // cancelling while the queue would bring it back is refused; after that week it sticks
   assert.match((await go(`/posts/${q1.id}/cancel`, {}, js)).text, /อยู่ในคิว/);
   setMs(at29(q1) + 7 * day + 3600e3); assert.equal((await go(`/posts/${q1.id}/cancel`, {}, js)).status, 200);

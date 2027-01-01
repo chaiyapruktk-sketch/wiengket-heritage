@@ -145,7 +145,7 @@ const now0 = Date.now, setNow = s => { Date.now = () => parseThai(s); };
   assert.ok(!r.text.includes('PAGE_TOKEN'));
   process.env.POSTS_QUEUE = value;
   const later = posts.filter(p => parseThai(p.time) - Date.now() > 29 * 864e5), q1 = later[0], q2 = later.find(p => parseThai(p.time) > parseThai(q1.time) + 8 * 864e5);
-  r = await go('/posts'); assert.ok(r.text.includes(`อีก ${later.length} โพสต์อยู่ในคิวแล้ว`)); assert.ok(!r.text.includes('PAGE_TOKEN'));
+  r = await go('/posts'); assert.ok(r.text.includes(`${later.length} โพสต์ที่ไกลกว่า 29 วันรออยู่ในระบบ`)); assert.ok(!r.text.includes('PAGE_TOKEN'));
   const day = 864e5, at29 = p => parseThai(p.time) - 29 * day, setMs = ms => { Date.now = () => ms; };
   setMs(at29(q1) - 3600e3); calls = []; assert.equal(await run(), '200 nothing due'); assert.deepEqual(writes(), []);
   setMs(at29(q1) + 3600e3); jar = {}; calls = [];
